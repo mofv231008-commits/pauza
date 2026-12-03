@@ -36,10 +36,13 @@
       try {
         var data = await request('status');
         panel.hidden = false;
+        document.getElementById('reward-reset').textContent = data.resetZone === 'UTC'
+          ? 'Новая награда открывается в 00:00 UTC (03:00 по Москве).'
+          : '';
         var link = document.getElementById('reward-play');
         document.getElementById('reward-balance').textContent = 'Начислено в игре: ' + format(data.balance) + ' PAUZA';
         document.getElementById('reward-task').textContent = data.claimed !== '0'
-          ? 'Сегодня начислено ' + format(data.claimed) + ' PAUZA. Новое задание после полуночи по Москве.'
+          ? 'Сегодня начислено ' + format(data.claimed) + ' PAUZA.'
           : data.available ? 'Заверши партию в любой игре и получи ' + format(data.amount) + ' PAUZA.'
           : 'Фонд этого запуска исчерпан.';
         link.hidden = data.claimed !== '0' || !data.available;

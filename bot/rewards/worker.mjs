@@ -72,6 +72,10 @@ export function toUnits(value) {
   return result <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(result) : null;
 }
 
+export function rewardDay(timestamp) {
+  return new Date(timestamp).toISOString().slice(0, 10);
+}
+
 export async function handleRewards(request, env) {
   const headers = {'Content-Type':'application/json', 'Cache-Control':'no-store', 'Vary':'Origin'};
   const reply = (status, body) => Response.json(body, {status, headers});
@@ -96,7 +100,7 @@ export async function handleRewards(request, env) {
   const now = Date.now();
   const player = await playerId(payload?.initData, botId, hex(telegramKey), now);
   if (!player) return reply(401, {error:'telegram'});
-  const day = new Date(now + 3 * 3600_000).toISOString().slice(0,10);
+  const day = rewardDay(now);
   const db = env.REWARDS_DB;
   try {
   let round;
@@ -106,7 +110,7 @@ export async function handleRewards(request, env) {
   }
   if (path === '/rewards/claim') {
     const valid = payload.round ? await validRound(env.BOT_TOKEN, player, payload.game, payload.round, now)
-      && new Date(payload.round.started + 3 * 3600_000).toISOString().slice(0,10) === day
+      && rewardDay(payload.round.started) === day
       : payload.day === day && solvesTower(payload.moves);
     if (!valid) return reply(400, {error:'round'});
     await db.prepare(grantSQL).bind(jetton, player, day, amount, budget).run();
@@ -114,7 +118,7 @@ export async function handleRewards(request, env) {
   const status = await db.prepare(`SELECT COALESCE(SUM(CASE WHEN player=?2 THEN amount END),0) AS balance,
     COALESCE(MAX(CASE WHEN player=?2 AND day=?3 THEN amount END),0) AS claimed,
     COALESCE(SUM(amount),0) AS used FROM pauza_rewards_v2 WHERE jetton=?1`).bind(jetton,player,day).first();
-  return reply(200, {round, version:2, decimals:9, jetton, balance:String(status.balance), claimed:String(status.claimed),
+  return reply(200, {round, version:2, resetZone:"UTC", decimals:9, jetton, balance:String(status.balance), claimed:String(status.claimed),
     available:status.used <= budget - amount, amount:String(amount), day});
   } catch { return reply(503, {error:'database'}); }
 }

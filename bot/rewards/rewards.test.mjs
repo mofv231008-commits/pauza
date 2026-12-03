@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { playerId, solvesTower, grantSQL } from './worker.mjs';
+import { playerId, solvesTower, grantSQL, rewardDay } from './worker.mjs';
 
 test('only a legal solution earns a reward', () => {
   const moves = [[0,2],[0,1],[2,1],[0,2],[1,0],[1,2],[0,2]];
@@ -62,4 +62,11 @@ test('server round proof binds account, game and start time', async () => {
   assert.equal(await check('101','unknown-game',round,start+1000),false);
   assert.equal(await check('101','hanoi',{...round,started:start+1},start+1000),false);
   assert.equal(await check('101','hanoi',round,start+3600001),false);
+});
+
+test('reward day changes at midnight UTC', () => {
+  for (const time of ['20:59:59.999','21:00:00.000','23:59:59.999']) {
+    assert.equal(rewardDay(Date.parse('2026-12-31T' + time + 'Z')), '2026-12-31');
+  }
+  assert.equal(rewardDay(Date.parse('2027-01-01T00:00:00.000Z')), '2027-01-01');
 });
