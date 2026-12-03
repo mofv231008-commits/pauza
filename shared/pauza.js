@@ -534,30 +534,33 @@
     }
     var dailyRound;
     function startDailyRound() {
-      // The catalog captures signed launch data before navigating into a game.
-      if (!location.hash.includes('tgWebAppData') && !safe(() => sessionStorage.getItem('pz_reward_auth'))) return;
-      dailyRound = import('../shared/rewards.js?v=3')
+      if (!inTelegram && !location.hash.includes('tgWebAppData') && !safe(() => sessionStorage.getItem('pz_reward_auth'))) return;
+      dailyRound = import('../shared/rewards.js?v=5')
         .then(() => window.PauzaRewards.request('start', {game:cfg.id}))
-        .then(status => status.available && status.claimed === '0' ? status.round : null)
-        .catch(() => null);
+        .then(status => ({status}), error => ({error}));
     }
     function finishDailyRound() {
       if (!dailyRound) return;
-      dailyRound.then(async round => {
-        if (!round) return;
-        const data = await window.PauzaRewards.request('claim', {game:cfg.id, round});
-        if (data.claimed !== '0') toast('На игровом балансе учтена награда за сегодня: 0,1 PAUZA.', true);
-      }).catch(() => toast('Проверь начисление в профиле.', true));
+      dailyRound.then(async ({status, error}) => {
+        if (error) throw error;
+        if (status.claimed !== '0') return toast('Сегодня награда уже на игровом балансе.', true);
+        if (!status.available) return toast('Фонд наград исчерпан.', true);
+        if (!status.round?.proof) throw new Error('Сервер не подтвердил старт партии.');
+        var data = await window.PauzaRewards.complete(cfg.id, status.round);
+        toast(data.claimed !== '0' ? 'Сегодня начислено 0,1 PAUZA. Баланс в профиле.'
+          : 'Фонд наград исчерпан.', true);
+      }).catch(error => toast('Игровая награда: ' + error.message, true));
       dailyRound = null;
     }
     function run(isResume) {
       state = 'running'; sync();
-      if (!isResume) { ping(cfg.id); startDailyRound(); }
+      if (!isResume) ping(cfg.id);
       if (cfg.onRun) cfg.onRun(!!isResume);
     }
     function begin() {
       stopCountdown(); clearTimeout(overTimer);
       toastEl.hidden = true;
+      startDailyRound();
       if (cfg.onReset) cfg.onReset();
       hud.hidden = false; show(null); showBest();
       if (cfg.countdown) countdownThen(function () { run(false); }); else run(false);

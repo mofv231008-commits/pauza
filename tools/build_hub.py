@@ -93,8 +93,8 @@ TEMPLATE = r'''<!doctype html>
 <meta name="theme-color" content="#F1F0EC">
 <meta name="color-scheme" content="light">
 <title>Пауза</title>
-<script src="shared/pauza.js?v=8"></script>
-<script src="shared/rewards.js?v=4"></script>
+<script src="shared/pauza.js?v=9"></script>
+<script src="shared/rewards.js?v=5"></script>
 <script>
 /* Ссылка вида t.me/Pauzagame_bot/play?startapp=race сразу открывает нужную игру */
 (function () {
@@ -241,6 +241,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
   @keyframes tab-in{from{opacity:.5;transform:translateY(6px)}to{opacity:1;transform:none}}
   .tab-enter{animation:tab-in 180ms ease-out}
 }
+.pauza-coin{border-radius:50%;background:#f28a45;color:#292724}
 </style>
 </head>
 <body class="hub">
@@ -294,10 +295,10 @@ body.gold .hub-head .mark i{background:var(--sun)}
       <div id="ton-connect" style="margin-top:12px"></div>
     </section>
     <section class="stats-empty" id="reward-panel" hidden>
-      <h3 class="stats-title">Игровые начисления</h3>
+      <div class="wallet-heading"><span class="wallet-icon pauza-coin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6m4-6v6" stroke-width="2.5"/></svg></span><h3 class="stats-title">Игровой баланс PAUZA</h3></div>
+      <strong id="reward-balance" aria-live="polite">Загружаем баланс…</strong>
       <p>0,1 PAUZA за первую завершённую партию в любой игре за сутки.</p>
       <p id="reward-reset" class="stats-note"></p>
-      <strong id="reward-balance"></strong>
       <p id="reward-task"></p>
       <p class="stats-note">Перевод на TON-кошелёк пока недоступен.</p>
       <a class="chip" id="reward-play" hidden>Играть за награду</a>
