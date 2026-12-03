@@ -94,6 +94,7 @@ TEMPLATE = r'''<!doctype html>
 <meta name="color-scheme" content="light">
 <title>Пауза</title>
 <script src="shared/pauza.js?v=7"></script>
+<script src="shared/rewards.js?v=2"></script>
 <script>
 /* Ссылка вида t.me/Pauzagame_bot/play?startapp=race сразу открывает нужную игру */
 (function () {
@@ -247,6 +248,19 @@ body.gold .hub-head .mark i{background:var(--sun)}
       <h2 id="stats-heading">Как ты играешь</h2>
       <p class="stats-note">Результаты хранятся на этом устройстве.</p>
     </div>
+    <section class="stats-empty">
+      <h3 class="stats-title">Pauza Play в кошельке</h3>
+      <strong id="wallet-balance"></strong><p id="wallet-status" role="status">Подключи кошелёк, чтобы увидеть баланс PAUZA.</p>
+      <div id="ton-connect" style="margin-top:12px"></div>
+    </section>
+    <section class="stats-empty" id="reward-panel" hidden>
+      <h3 class="stats-title">Игровые начисления</h3>
+      <p>0,1 PAUZA за первую решённую Ханойскую башню в сутки по Москве.</p>
+      <strong id="reward-balance"></strong>
+      <p id="reward-task"></p>
+      <p class="stats-note">Перевод на TON-кошелёк пока недоступен.</p>
+      <a class="chip" id="reward-play" hidden>Играть за награду</a>
+    </section>
     <dl class="stats-totals">
       <div><dt>Партий сыграно</dt><dd id="stats-runs">0</dd></div>
       <div><dt>Разных игр попробовано</dt><dd id="stats-played">0</dd></div>
@@ -290,6 +304,10 @@ body.gold .hub-head .mark i{background:var(--sun)}
   }
   P.init();
   if (showStats) {
+    window.PauzaRewards.show();
+    var walletScript = document.createElement('script');
+    walletScript.src = 'shared/wallet.js';
+    document.head.appendChild(walletScript);
     document.title = 'Пауза · Как ты играешь';
     document.getElementById('hub-tag').hidden = true;
     document.getElementById('hub-games').hidden = true;

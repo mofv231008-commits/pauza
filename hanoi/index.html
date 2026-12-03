@@ -15,6 +15,7 @@
 <body>
 <div class="stage" id="stage"><canvas id="game" aria-label="Ханойская башня. Нажми на стержень, чтобы взять диск, и на другой, чтобы положить"></canvas></div>
 <script src="../shared/pauza.js?v=7"></script>
+<script src="../shared/rewards.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -24,6 +25,22 @@
   var stage = document.getElementById('stage'), canvas = document.getElementById('game');
   var pegs = [[], [], []], n = 3, held = -1, moves = 0, solved = 0, total = 0, optimal = 0, phase = 'play', phaseT = 0, shake = 0, lift = 0;
 
+  var rewardEntry = new URLSearchParams(location.search).has('reward');
+  var proof = [], positions = [], rewardMessage = '', collected = false;
+  async function claimReward(roundMoves) {
+    try {
+      var status = await window.PauzaRewards.request('status');
+      if (status.claimed !== '0') { collected = true; return; }
+      if (!status.available && !rewardEntry) return;
+      var data = await window.PauzaRewards.request('claim', {day:status.day, moves:roundMoves});
+      collected = data.claimed !== '0';
+      rewardMessage = collected ? 'За сегодня начислено ' + window.PauzaRewards.format(data.claimed) + ' PAUZA' : 'Фонд наград исчерпан';
+    } catch (error) {
+      if (!rewardEntry) return;
+      rewardMessage = 'Проверь начисление в разделе «Мои игры».';
+    }
+    shell.toast(rewardMessage, true);
+  }
   var shell = P.shell({
     id: 'hanoi', title: 'Ханойская башня', tagline: 'Перенеси башню, не кладя большой диск на маленький.',
     rulesHtml: '<p>Перенеси всю башню с левого стержня на любой другой. Нажми на стержень — возьмёшь верхний диск, нажми на другой — положишь. Класть больший диск на меньший нельзя. С каждой башней дисков больше. Две минуты.</p>',
@@ -35,16 +52,26 @@
   var timer = P.timeLimit(shell, 120, finish);
   var view = P.canvas(canvas, stage, function () {});
   function setup() { n = Math.min(7, 3 + solved); pegs = [[], [], []]; for (var i = n; i >= 1; i--) pegs[0].push(i); held = -1; moves = 0; optimal = Math.pow(2, n) - 1; phase = 'play'; }
-  function reset() { solved = 0; total = 0; setup(); shell.setScore('0'); timer.reset(); }
-  function finish() { phase = 'over'; shell.end({ score: solved, delay: 300, stats: 'ходов всего: ' + (total + moves), phrase: 'В «Ханойской башне» я переношу ' + solved + ' ' + P.plural(solved, U) + ' за две минуты.' }); }
+  function reset() { collected = false; rewardMessage = ''; solved = 0; total = 0; proof = []; setup(); positions = [JSON.stringify(pegs)]; shell.setScore('0'); timer.reset(); }
+  function finish() { phase = 'over'; shell.end({ score: solved, delay: 300, stats: 'ходов всего: ' + (total + moves) + (rewardMessage ? ' · ' + rewardMessage : ''), phrase: 'В «Ханойской башне» я переношу ' + solved + ' ' + P.plural(solved, U) + ' за две минуты.' }); }
   function pick(k) {
     if (!shell.running || phase !== 'play') return;
     if (held === -1) { if (pegs[k].length) { held = k; lift = 0; P.haptic('tap'); } return; }
     if (held === k) { held = -1; return; }
     var d = pegs[held][pegs[held].length - 1], top = pegs[k][pegs[k].length - 1];
     if (top && top < d) { shake = 0.3; P.haptic('crash'); held = -1; return; }
-    pegs[k].push(pegs[held].pop()); held = -1; moves++; P.haptic('tap');
-    if (pegs[1].length === n || pegs[2].length === n) { solved++; total += moves; shell.setScore(String(solved)); P.haptic('win'); phase = 'won'; phaseT = 1.2; }
+    var from = held;
+    pegs[k].push(pegs[held].pop());
+    if (!solved) {
+      // Discard loops so a long valid solution still fits in the request.
+      var position = JSON.stringify(pegs), previous = positions.indexOf(position);
+      if (previous >= 0) { proof.length = previous; positions.length = previous + 1; }
+      else { proof.push([from, k]); positions.push(position); }
+    }
+    held = -1; moves++; P.haptic('tap');
+    if (pegs[1].length === n || pegs[2].length === n) {
+      if (!solved && !collected) claimReward(proof.slice());
+      solved++; total += moves; shell.setScore(String(solved)); P.haptic('win'); phase = 'won'; phaseT = 1.2; }
   }
   P.loop(function (dt) {
     if (shake > 0) shake -= dt;
