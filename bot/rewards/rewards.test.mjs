@@ -50,3 +50,16 @@ test('the 100 PAUZA pilot stops after 1000 daily rewards', async () => {
   assert.equal(claim(1001),0);
   assert.equal(db.prepare('SELECT SUM(amount) AS total FROM pauza_rewards_v2').get().total,100000000000);
 });
+
+test('server round proof binds account, game and start time', async () => {
+  const {issueRound, validRound} = await import('./worker.mjs');
+  const start = 1780000000000;
+  const round = await issueRound('test-key', '101', 'hanoi', start);
+  const check = (player, game, proof, now) => validRound('test-key', player, game, proof, now);
+  assert.equal(await check('101','hanoi',round,start+1000),true);
+  assert.equal(await check('102','hanoi',round,start+1000),false);
+  assert.equal(await check('101','snake',round,start+1000),false);
+  assert.equal(await check('101','unknown-game',round,start+1000),false);
+  assert.equal(await check('101','hanoi',{...round,started:start+1},start+1000),false);
+  assert.equal(await check('101','hanoi',round,start+3600001),false);
+});

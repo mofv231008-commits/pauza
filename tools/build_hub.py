@@ -94,7 +94,7 @@ TEMPLATE = r'''<!doctype html>
 <meta name="color-scheme" content="light">
 <title>Пауза</title>
 <script src="shared/pauza.js?v=8"></script>
-<script src="shared/rewards.js?v=2"></script>
+<script src="shared/rewards.js?v=3"></script>
 <script>
 /* Ссылка вида t.me/Pauzagame_bot/play?startapp=race сразу открывает нужную игру */
 (function () {
@@ -275,7 +275,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
     </section>
     <section class="stats-empty" id="reward-panel" hidden>
       <h3 class="stats-title">Игровые начисления</h3>
-      <p>0,1 PAUZA за первую решённую Ханойскую башню в сутки по Москве.</p>
+      <p>0,1 PAUZA за первую завершённую партию в любой игре в сутки по Москве.</p>
       <strong id="reward-balance"></strong>
       <p id="reward-task"></p>
       <p class="stats-note">Перевод на TON-кошелёк пока недоступен.</p>

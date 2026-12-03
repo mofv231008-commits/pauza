@@ -40,10 +40,10 @@
         document.getElementById('reward-balance').textContent = 'Начислено в игре: ' + format(data.balance) + ' PAUZA';
         document.getElementById('reward-task').textContent = data.claimed !== '0'
           ? 'Сегодня начислено ' + format(data.claimed) + ' PAUZA. Новое задание после полуночи по Москве.'
-          : data.available ? 'Перенеси первую Ханойскую башню и получи ' + format(data.amount) + ' PAUZA.'
+          : data.available ? 'Заверши партию в любой игре и получи ' + format(data.amount) + ' PAUZA.'
           : 'Фонд этого запуска исчерпан.';
         link.hidden = data.claimed !== '0' || !data.available;
-        link.href = './hanoi/?reward=' + encodeURIComponent(data.day);
+        link.href = './?open=games';
       } catch (_) { document.getElementById('reward-task').textContent = initData ? 'Начисления сейчас недоступны.' : 'Для начислений открой игру через Telegram.'; }
     }
   };

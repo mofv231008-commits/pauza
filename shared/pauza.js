@@ -532,9 +532,27 @@
         if (n <= 0) { stopCountdown(); fn(); } else cd.textContent = String(n);
       }, 430);
     }
+    var dailyRound;
+    function startDailyRound() {
+      // The catalog captures signed launch data before navigating into a game.
+      if (!location.hash.includes('tgWebAppData') && !safe(() => sessionStorage.getItem('pz_reward_auth'))) return;
+      dailyRound = import('../shared/rewards.js?v=3')
+        .then(() => window.PauzaRewards.request('start', {game:cfg.id}))
+        .then(status => status.available && status.claimed === '0' ? status.round : null)
+        .catch(() => null);
+    }
+    function finishDailyRound() {
+      if (!dailyRound) return;
+      dailyRound.then(async round => {
+        if (!round) return;
+        const data = await window.PauzaRewards.request('claim', {game:cfg.id, round});
+        if (data.claimed !== '0') toast('На игровом балансе учтена награда за сегодня: 0,1 PAUZA.', true);
+      }).catch(() => toast('Проверь начисление в профиле.', true));
+      dailyRound = null;
+    }
     function run(isResume) {
       state = 'running'; sync();
-      if (!isResume) ping(cfg.id);
+      if (!isResume) { ping(cfg.id); startDailyRound(); }
       if (cfg.onRun) cfg.onRun(!!isResume);
     }
     function begin() {
@@ -559,7 +577,7 @@
     function end(res) {
       if (state === 'over' || state === 'start') return;
       stopCountdown();
-      state = 'over'; sync();
+      state = 'over'; sync(); finishDailyRound();
       var score = res.score;
       var isNew = res.record !== false && score > 0 &&
         (best === null || (cfg.lowerIsBetter ? score < best : score > best));

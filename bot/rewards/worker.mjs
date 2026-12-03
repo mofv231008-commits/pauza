@@ -39,6 +39,24 @@ export function solvesTower(moves) {
   return pegs[1].length === 3 || pegs[2].length === 3;
 }
 
+const games = new Set('mannequin3d pyramid3d silenthouse nightshift deadfrequency lastlift ritualseal impostorroom typing voices cat wrongchat grandma unread spamfilter battery space race flight snake bounce tetris runner jumper slice hoops pong hockey frog ski fall golf bubbles asteroids copter lander hexagon orbit pinball neon glutton walls spamattack missile helix tank xonix tron defense tightrope boiler rpsread tower reaction moles tiles knives stick balloons catch aim colors zigzag billiards bowling darts penalty keepy wire archery dodge traffic lumber rope fishing burger rhythm estimate waterjug onestroke binary weighing 2048 match3 fifteen mines sudoku sort lines maze ten flood lights nonogram sokoban pipes jigsaw flow parking hanoi merge rotate cubes paint blocks10 binairo knight queens pegs riskdice chomp gomoku connect4 reversi battleship bulls mahjong solitaire checkers corners tictactoe dotsboxes nim morris durak dominoes mancala blackjack yahtzee ladders pairs simon shade arrows schulte diff digits missing stroop dots pattern shells odd mirror twins nback path order dobble morse word math hangman game24 anagram wordsearch capitals stress compare clock multiply flags proverbs antonyms chain spelling roman elements quiz truefalse riddles emojikino synonyms typer subwords currency dates fractions equation primes sequence change tug duel hockey2 pong2 race2 sumo snap math2'.split(' '));
+
+async function roundKey(secret) {
+  return crypto.subtle.importKey('raw', encoder.encode(secret), {name:'HMAC', hash:'SHA-256'}, false, ['sign','verify']);
+}
+function roundMessage(player, game, started) {
+  return encoder.encode(['pauza-round-v1', player, game, started].join('|'));
+}
+export async function issueRound(secret, player, game, now) {
+  const bytes = await crypto.subtle.sign('HMAC', await roundKey(secret), roundMessage(player, game, now));
+  return {started:now, proof:Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2,'0')).join('')};
+}
+export async function validRound(secret, player, game, round, now) {
+  if (!games.has(game) || !Number.isSafeInteger(round?.started) || now < round.started ||
+      now - round.started > 3600000 || typeof round.proof !== 'string' || !/^[0-9a-f]{64}$/.test(round.proof)) return false;
+  return crypto.subtle.verify('HMAC', await roundKey(secret), hex(round.proof), roundMessage(player, game, round.started));
+}
+
 export const grantSQL = `
   INSERT INTO pauza_rewards_v2(jetton, player, day, amount)
   SELECT ?1, ?2, ?3, ?4
@@ -64,7 +82,7 @@ export async function handleRewards(request, env) {
   if (request.method === 'OPTIONS') return new Response(null, {status:204, headers});
   if (request.method !== 'POST') return reply(405, {});
   const path = new URL(request.url).pathname;
-  if (!['/rewards/status','/rewards/claim'].includes(path)) return reply(404, {});
+  if (!['/rewards/status','/rewards/start','/rewards/claim'].includes(path)) return reply(404, {});
   const amount = DAILY_UNITS, budget = toUnits(env.PAUZA_BUDGET);
   const botId = env.PAUZA_BOT_ID || String(env.BOT_TOKEN || '').split(':')[0];
   const jetton = JETTON;
@@ -81,14 +99,22 @@ export async function handleRewards(request, env) {
   const day = new Date(now + 3 * 3600_000).toISOString().slice(0,10);
   const db = env.REWARDS_DB;
   try {
+  let round;
+  if (path === '/rewards/start') {
+    if (!games.has(payload.game)) return reply(400, {error:'game'});
+    round = await issueRound(env.BOT_TOKEN, player, payload.game, now);
+  }
   if (path === '/rewards/claim') {
-    if (payload.day !== day || !solvesTower(payload.moves)) return reply(400, {error:'round'});
+    const valid = payload.round ? await validRound(env.BOT_TOKEN, player, payload.game, payload.round, now)
+      && new Date(payload.round.started + 3 * 3600_000).toISOString().slice(0,10) === day
+      : payload.day === day && solvesTower(payload.moves);
+    if (!valid) return reply(400, {error:'round'});
     await db.prepare(grantSQL).bind(jetton, player, day, amount, budget).run();
   }
   const status = await db.prepare(`SELECT COALESCE(SUM(CASE WHEN player=?2 THEN amount END),0) AS balance,
     COALESCE(MAX(CASE WHEN player=?2 AND day=?3 THEN amount END),0) AS claimed,
     COALESCE(SUM(amount),0) AS used FROM pauza_rewards_v2 WHERE jetton=?1`).bind(jetton,player,day).first();
-  return reply(200, {version:2, decimals:9, jetton, balance:String(status.balance), claimed:String(status.claimed),
+  return reply(200, {round, version:2, decimals:9, jetton, balance:String(status.balance), claimed:String(status.claimed),
     available:status.used <= budget - amount, amount:String(amount), day});
   } catch { return reply(503, {error:'database'}); }
 }
