@@ -93,7 +93,7 @@ TEMPLATE = r'''<!doctype html>
 <meta name="theme-color" content="#F1F0EC">
 <meta name="color-scheme" content="light">
 <title>Пауза</title>
-<script src="shared/pauza.js?v=7"></script>
+<script src="shared/pauza.js?v=8"></script>
 <script src="shared/rewards.js?v=2"></script>
 <script>
 /* Ссылка вида t.me/Pauzagame_bot/play?startapp=race сразу открывает нужную игру */
@@ -107,7 +107,7 @@ TEMPLATE = r'''<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@600;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="shared/pauza.css?v=7">
+<link rel="stylesheet" href="shared/pauza.css?v=8">
 <style>
 /* Экран выбора: шапка, затем разделы. В каждом разделе карточки листаются вбок. */
 body.hub{overflow-y:auto;overflow-x:hidden;height:auto;min-height:100%}
@@ -209,6 +209,18 @@ body.gold .hub-head .mark i{background:var(--sun)}
 .ad-label{font-size:11px;letter-spacing:.04em;color:var(--lilac)}
 .ad-text{font-family:var(--font-body);font-weight:600;font-size:15px;line-height:1.3}
 .ad-cta{font-size:13px;color:var(--mint)}
+.hub-wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.hub-nav{position:fixed;z-index:8;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 24px),536px);box-shadow:0 5px 20px #15120f33}
+.hub-actions{flex-wrap:wrap}
+.theme-switch{margin-left:auto;flex-shrink:0;padding-inline:12px}
+.game-search{display:grid;gap:5px;font-weight:600}
+.game-search input{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--shoulder);color:var(--paper);font:inherit;font-size:16px;user-select:text}
+.game-search input::placeholder{color:var(--lilac)}
+.game-search input:focus{outline:2px solid var(--mint)}
+.announcement{display:grid;gap:5px;border-left:4px solid #F28A45;border-radius:4px 16px 16px 4px;padding:14px 16px;background:var(--shoulder)}
+.announcement small{font-size:11px;letter-spacing:.1em;color:var(--mint);font-weight:bold}
+.announcement strong{font-size:19px}.announcement span,#match-count{color:var(--lilac)}
+.results-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(142px,100%),1fr));padding:0;list-style:none}
 </style>
 </head>
 <body class="hub">
@@ -219,12 +231,19 @@ body.gold .hub-head .mark i{background:var(--sun)}
       <h1>Пауза <span class="badge" id="badge" title="Спасибо за поддержку" hidden>%%STAR%%</span></h1>
       <p class="tag" id="hub-tag">Есть минутка? Выбирай игру.</p>
     </div>
+    <button class="theme-switch chip" type="button" id="theme" aria-label="Тёмная тема" aria-pressed="false"><span aria-hidden="true">◐</span> Тема</button>
   </header>
-  <nav class="hub-nav" aria-label="Разделы Паузы">
-    <a href="./" id="games-tab" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>Игры</a>
-    <a href="?open=stats" id="stats-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M8 15v-3m5 3V8m5 7V5"/></svg>Мои игры</a>
-  </nav>
+
   <div class="hub-games" id="hub-games">
+  <label class="game-search">Поиск игр
+    <input id="query" type="search" placeholder="Название игры" autocomplete="off" maxlength="100">
+  </label>
+  <section id="matches" hidden aria-label="Результаты поиска">
+    <p id="match-count" role="status"></p><ul class="results-grid" id="match-list"></ul>
+    <button class="chip" id="clear-search" type="button">Сбросить поиск</button>
+  </section>
+  <div class="hub-games" id="catalog-home">
+  <aside class="announcement"><small>НОВОСТИ PAUZA PLAY</small><strong>Готовим PAUZA к выходу на биржу</strong><span>Планируем листинг в ближайшее время. Дату и площадку объявим отдельно.</span></aside>
   <div class="hub-actions">
     <button class="chip" type="button" id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#F28A45" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6" fill="#F28A45"/><circle cx="15.5" cy="15.5" r="1.6" fill="#F28A45"/><circle cx="12" cy="12" r="1.6" fill="#F28A45"/></svg>Случайная игра</button>
     <a class="chip" href="#support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#FFD84D"/></svg>Поддержать</a>
@@ -243,9 +262,10 @@ body.gold .hub-head .mark i{background:var(--sun)}
   <p class="hub-foot">Чтобы позвать друга, набери @Pauzagame_bot и пробел в любом чате.</p>
   </div>
 
+  </div>
   <section class="player-stats" id="player-stats" aria-labelledby="stats-heading" hidden>
     <div>
-      <h2 id="stats-heading">Как ты играешь</h2>
+      <h2 id="stats-heading">Профиль</h2>
       <p class="stats-note">Результаты хранятся на этом устройстве.</p>
     </div>
     <section class="stats-empty">
@@ -277,6 +297,10 @@ body.gold .hub-head .mark i{background:var(--sun)}
     </div>
   </section>
 </main>
+  <nav class="hub-nav" aria-label="Разделы Паузы">
+    <a href="?open=games" id="games-tab" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>Игры</a>
+    <a href="?open=profile" id="stats-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Профиль</a>
+  </nav>
 
 <script>
 (function () {
@@ -295,7 +319,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
   }
   var open = new URLSearchParams(location.search).get('open');
   var start = P.startParam();
-  var showStats = open === 'stats' || (!open && start === 'stats');
+  var showStats = ['profile','stats'].indexOf(open || start) !== -1;
   var cards = document.querySelectorAll('.card');
 
   /* Рекорд гонки из первой версии игры */
@@ -303,12 +327,21 @@ body.gold .hub-head .mark i{background:var(--sun)}
     P.store.set('pz_best_race', P.store.get('pz_best', 0));
   }
   P.init();
+  var theme = document.getElementById('theme');
+  function syncTheme() { theme.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark')); }
+  theme.onclick = function () { P.setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); syncTheme(); };
+  window.addEventListener('pageshow', function () {
+    var saved = P.store.get('pz_theme', document.documentElement.dataset.theme);
+    if (saved !== document.documentElement.dataset.theme) P.setTheme(saved);
+    syncTheme();
+  });
+  syncTheme();
   if (showStats) {
     window.PauzaRewards.show();
     var walletScript = document.createElement('script');
     walletScript.src = 'shared/wallet.js';
     document.head.appendChild(walletScript);
-    document.title = 'Пауза · Как ты играешь';
+    document.title = 'Пауза · Профиль';
     document.getElementById('hub-tag').hidden = true;
     document.getElementById('hub-games').hidden = true;
     document.getElementById('games-tab').removeAttribute('aria-current');
@@ -389,6 +422,28 @@ body.gold .hub-head .mark i{background:var(--sun)}
     line.textContent = 'Рекорд: ' + label(units[id], best);
     line.hidden = false;
   });
+  var query = document.getElementById('query'), home = document.getElementById('catalog-home');
+  var matches = document.getElementById('matches'), list = document.getElementById('match-list');
+  function normalize(text) { return text.toLowerCase().replace(/ё/g, 'е').trim().replace(/\s+/g, ' '); }
+  var unique = new Map();
+  cards.forEach(function (card) {
+    if (!unique.has(card.dataset.id)) unique.set(card.dataset.id, {title:normalize(card.querySelector('.card-title').textContent), item:card.parentNode});
+  });
+  function search() {
+    var term = normalize(query.value), count = 0;
+    home.hidden = !!term; matches.hidden = !term; list.textContent = '';
+    if (!term) return;
+    var fragment = document.createDocumentFragment();
+    unique.forEach(function (entry) {
+      if (entry.title.indexOf(term) === -1) return;
+      fragment.appendChild(entry.item.cloneNode(true)); count++;
+    });
+    list.appendChild(fragment);
+    document.getElementById('match-count').textContent = count ? 'Найдено: ' + count : 'Такой игры нет. Попробуй другое название.';
+  }
+  query.addEventListener('input', search);
+  document.getElementById('clear-search').onclick = function () { query.value = ''; search(); query.focus(); };
+  window.addEventListener('pageshow', search);
   document.getElementById('random').addEventListener('click', function () {
     var picked = P.pick(GAMES);
     var versioned = %%VERSIONED%%;

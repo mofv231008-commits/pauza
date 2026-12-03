@@ -46,14 +46,28 @@
     return false;
   }
 
+  function themeChrome() {
+    var chromeColor = document.body && (document.body.classList.contains('hub') || document.body.classList.contains('doc')) ? (document.documentElement.dataset.theme === 'dark' ? NIGHT : SURFACE) : NIGHT;
+    postEvent('web_app_set_header_color', { color: chromeColor });
+    postEvent('web_app_set_background_color', { color: chromeColor });
+    postEvent('web_app_set_bottom_bar_color', { color: chromeColor });
+    if (document.body && (document.body.classList.contains('hub') || document.body.classList.contains('doc'))) {
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = chromeColor;
+    }
+  }
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+    store.set('pz_theme', document.documentElement.dataset.theme);
+    themeChrome();
+  }
+  document.documentElement.dataset.theme = store.get('pz_theme', 'light') === 'dark' ? 'dark' : 'light';
+
   function init() {
     postEvent('web_app_ready');
     postEvent('web_app_expand');
     postEvent('web_app_setup_swipe_behavior', { allow_vertical_swipe: false });
-    var chromeColor = document.body && (document.body.classList.contains('hub') || document.body.classList.contains('doc')) ? SURFACE : NIGHT;
-    postEvent('web_app_set_header_color', { color: chromeColor });
-    postEvent('web_app_set_background_color', { color: chromeColor });
-    postEvent('web_app_set_bottom_bar_color', { color: chromeColor });
+    themeChrome();
     /* Крестик Telegram сначала спрашивает «Закрыть?», а не выкидывает сразу */
     postEvent('web_app_setup_closing_behavior', { need_confirmation: true });
     if (!backHandler) postEvent('web_app_setup_back_button', { is_visible: false });
@@ -629,6 +643,7 @@
     inTelegram: inTelegram,
     reduceMotion: reduceMotion,
     init: init,
+    setTheme: setTheme,
     startParam: startParam,
     haptic: haptic,
     share: share,

@@ -142,3 +142,11 @@ body.hub .card-title,body.hub .chip,body.hub .hub-nav a,body.hub .offer-title,bo
 body.hub .card{box-shadow:0 2px 5px rgba(45,45,43,.035)}
 body.hub .chip svg{color:#B65316}
 body.hub .offer-buy{background:#F28A45;color:#2D2D2B;font-family:var(--font-body);font-weight:600}
+
+:root[data-theme="dark"] :is(body.hub,body.doc,.panel){
+  --night:#22211F;--shoulder:#302E2B;--road:#403C37;--paper:#FAF7F2;--lilac:#C7C0B7;
+  --mint:#F5A56D;--coral:#FF967A;--coral-2:#F5AD7A;--panel:#302E2B;--line:#514B44;
+  background:var(--night);color:var(--paper);color-scheme:dark
+}
+:root[data-theme="dark"] .overlay .panel{background:var(--panel);border-color:var(--line)}
+:root[data-theme="dark"] .panel .ad-line{background:var(--road)}
