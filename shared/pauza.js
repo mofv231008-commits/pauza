@@ -62,7 +62,10 @@
     var retry = el('button', 'btn btn-ghost', 'Повторить проверку');
     retry.type = 'button';
     retry.hidden = true;
-    dialog.append(title, note, launch, retry);
+    var privacy = el('a', '', 'Политика конфиденциальности');
+    privacy.href = game ? '../privacy/' : 'privacy/';
+    privacy.style.cssText = 'display:block;margin-top:14px;color:#d4cbc1;font-size:14px';
+    dialog.append(title, note, launch, retry, privacy);
     dialog.addEventListener('cancel', function (event) { event.preventDefault(); });
     document.body.appendChild(dialog);
     if (dialog.showModal) dialog.showModal();
