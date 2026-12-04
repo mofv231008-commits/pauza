@@ -76,6 +76,12 @@
         document.getElementById('reward-reset').textContent = data.resetZone === 'UTC'
           ? 'Новая награда открывается в 00:00 UTC (03:00 по Москве).'
           : '';
+        var screen = document.getElementById('console-display');
+        if (screen) {
+          var charge = data.claimed !== '0' ? 'Заряд 0/1' : data.available ? 'Заряд 1/1' : 'Фонд исчерпан';
+          screen.textContent = Number.isSafeInteger(data.activeDays)
+            ? charge + ' · Уровень ' + (1 + Math.floor(data.activeDays / 5)) : charge;
+        }
         var link = document.getElementById('reward-play');
         document.getElementById('reward-balance').textContent = format(data.balance) + ' PAUZA';
         document.getElementById('reward-task').textContent = data.claimed !== '0'
@@ -85,6 +91,8 @@
         link.hidden = data.claimed !== '0' || !data.available;
         link.href = './?open=games';
       } catch (err) {
+        var screen = document.getElementById('console-display');
+        if (screen) screen.textContent = 'Заряд неизвестен';
         document.getElementById('reward-play').hidden = true;
         document.getElementById('reward-balance').textContent = 'Баланс недоступен';
         document.getElementById('reward-task').textContent = pending()

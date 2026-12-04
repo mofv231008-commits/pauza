@@ -610,7 +610,7 @@
         if (!status.available) return toast('Фонд наград исчерпан.', true);
         if (!status.round?.proof) throw new Error('Сервер не подтвердил старт партии.');
         var data = await window.PauzaRewards.complete(cfg.id, status.round);
-        toast(data.claimed !== '0' ? 'Сегодня начислено 0,1 PAUZA. Баланс в профиле.'
+        toast(data.claimed !== '0' ? 'Сегодня начислено ' + window.PauzaRewards.format(data.claimed) + ' PAUZA. Баланс в профиле.'
           : 'Фонд наград исчерпан.', true);
       }).catch(error => toast('Игровая награда: ' + error.message, true));
       dailyRound = null;

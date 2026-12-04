@@ -64,7 +64,7 @@ export const grantSQL = `
   ON CONFLICT(jetton, player, day) DO NOTHING`;
 
 export const JETTON = '0:f9066af768d722a1f96f1126f11861cbbc4cc1c6908ad21ac11c016d03978b3d';
-export const DAILY_UNITS = 100000000; // 0.1 PAUZA, decimals=9. Never use floats for money.
+export const DAILY_UNITS = 10000000000; // 10 PAUZA, decimals=9. Never use floats for money.
 export function toUnits(value) {
   if (typeof value !== 'string' || !/^\d{1,7}(\.\d{1,9})?$/.test(value)) return null;
   const [whole, fraction=''] = value.split('.');
@@ -115,10 +115,10 @@ export async function handleRewards(request, env) {
     if (!valid) return reply(400, {error:'round'});
     await db.prepare(grantSQL).bind(jetton, player, day, amount, budget).run();
   }
-  const status = await db.prepare(`SELECT COALESCE(SUM(CASE WHEN player=?2 THEN amount END),0) AS balance,
+  const status = await db.prepare(`SELECT COUNT(CASE WHEN player=?2 THEN 1 END) AS days, COALESCE(SUM(CASE WHEN player=?2 THEN amount END),0) AS balance,
     COALESCE(MAX(CASE WHEN player=?2 AND day=?3 THEN amount END),0) AS claimed,
     COALESCE(SUM(amount),0) AS used FROM pauza_rewards_v2 WHERE jetton=?1`).bind(jetton,player,day).first();
-  return reply(200, {round, version:2, resetZone:"UTC", decimals:9, jetton, balance:String(status.balance), claimed:String(status.claimed),
+  return reply(200, {round, activeDays:status.days, version:2, resetZone:"UTC", decimals:9, jetton, balance:String(status.balance), claimed:String(status.claimed),
     available:status.used <= budget - amount, amount:String(amount), day});
   } catch { return reply(503, {error:'database'}); }
 }

@@ -39,15 +39,15 @@ test('signed Telegram identity, expiry and bot binding', async () => {
   assert.equal(await playerId(data.toString(),'42',pub,now),null);
 });
 
-test('the 100 PAUZA pilot stops after 1000 daily rewards', async () => {
+test('the 100 PAUZA pilot stops after 10 daily rewards', async () => {
   const {DAILY_UNITS, toUnits} = await import('./worker.mjs');
-  assert.equal(DAILY_UNITS, toUnits('0.1'));
+  assert.equal(DAILY_UNITS, toUnits('10'));
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(new URL('schema.sql', import.meta.url), 'utf8'));
   const insert = db.prepare(grantSQL);
   const claim = player => insert.run({'1':'token','2':String(player),'3':'2026-12-03','4':DAILY_UNITS,'5':toUnits('100')}).changes;
-  for (let player = 1; player <= 1000; player++) assert.equal(claim(player),1);
-  assert.equal(claim(1001),0);
+  for (let player = 1; player <= 10; player++) assert.equal(claim(player),1);
+  assert.equal(claim(11),0);
   assert.equal(db.prepare('SELECT SUM(amount) AS total FROM pauza_rewards_v2').get().total,100000000000);
 });
 

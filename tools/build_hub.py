@@ -94,7 +94,7 @@ TEMPLATE = r'''<!doctype html>
 <meta name="color-scheme" content="light">
 <title>Пауза</title>
 <script src="shared/pauza.js?v=10"></script>
-<script src="shared/rewards.js?v=5"></script>
+<script src="shared/rewards.js?v=6"></script>
 <script>
 /* Ссылка вида t.me/Pauzagame_bot/play?startapp=race сразу открывает нужную игру */
 (function () {
@@ -242,6 +242,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
   .tab-enter{animation:tab-in 180ms ease-out}
 }
 .pauza-coin{border-radius:50%;background:#f28a45;color:#292724}
+.pocket{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#33312e;color:#faf7f2;border:3px solid #5b554d;border-radius:16px 16px 24px 16px;padding:16px;margin:12px 0}.pocket div{background:#20201e;border-radius:6px;padding:10px}.pocket p{color:#ffad76}.pocket span{color:#f28a45;white-space:nowrap}
 </style>
 </head>
 <body class="hub">
@@ -296,8 +297,9 @@ body.gold .hub-head .mark i{background:var(--sun)}
     </section>
     <section class="stats-empty" id="reward-panel" hidden>
       <div class="wallet-heading"><span class="wallet-icon pauza-coin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6m4-6v6" stroke-width="2.5"/></svg></span><h3 class="stats-title">Игровой баланс PAUZA</h3></div>
+      <div class="pocket"><div><b>Карманная приставка</b><p id="console-display" role="status">Проверяем заряд…</p></div><span aria-hidden="true">✚　●</span></div>
       <strong id="reward-balance" aria-live="polite">Загружаем баланс…</strong>
-      <p>0,1 PAUZA за первую завершённую партию в любой игре за сутки.</p>
+      <p>Одна зарядка в сутки. Заверши партию, чтобы использовать заряд.</p>
       <p id="reward-reset" class="stats-note"></p>
       <p id="reward-task"></p>
       <p class="stats-note">Перевод на TON-кошелёк пока недоступен.</p>
