@@ -52,7 +52,7 @@ export async function issueRound(secret, player, game, now) {
   return {started:now, proof:Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2,'0')).join('')};
 }
 export async function validRound(secret, player, game, round, now) {
-  if (!games.has(game) || !Number.isSafeInteger(round?.started) || now < round.started ||
+  if ((!games.has(game) && !/^author_[0-9a-f-]{36}$/.test(game)) || !Number.isSafeInteger(round?.started) || now < round.started ||
       now - round.started > 3600000 || typeof round.proof !== 'string' || !/^[0-9a-f]{64}$/.test(round.proof)) return false;
   return crypto.subtle.verify('HMAC', await roundKey(secret), hex(round.proof), roundMessage(player, game, round.started));
 }
@@ -101,9 +101,80 @@ export function dailyQuestions(game, proof) {
     return {text:'Цена ' + cost + ' ₽. Дали ' + paid + ' ₽.', answer:paid-cost};
   });
 }
-export function wonMission(game, round, answers, now) {
+export function wonMission(game, round, answers, now, mission={game}) {
   if (!round || now < round.started || now - round.started > 300000 || !Array.isArray(answers) || answers.length > 25) return false;
-  return dailyQuestions(game, round.proof).filter((q,i) => q.answer === answers[i]).length >= 20;
+  return missionQuestions(mission, round.proof).filter((q,i) => q.answer === answers[i]).length >= 20;
+}
+
+const studioSchema = [
+  "CREATE TABLE IF NOT EXISTS studio_games (id TEXT PRIMARY KEY, owner TEXT NOT NULL, title TEXT NOT NULL, author TEXT NOT NULL, html TEXT NOT NULL, goal TEXT NOT NULL, questions TEXT NOT NULL, state TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', revision INTEGER NOT NULL DEFAULT 1)",
+  "CREATE TABLE IF NOT EXISTS studio_plays (game TEXT NOT NULL, player TEXT NOT NULL, session TEXT NOT NULL, started INTEGER NOT NULL DEFAULT 0, completed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(game,player,session))"
+];
+async function studioTables(db) {
+  await db.batch(studioSchema.map(sql => db.prepare(sql)));
+}
+async function studioApi(db, player, admin, body, reply) {
+  await studioTables(db);
+  const {action,id,revision} = body;
+  const rows = async (sql,...args) => (await db.prepare(sql).bind(...args).all()).results;
+  if (action === 'catalog') return reply(200, {games:await rows("SELECT id,title,author FROM studio_games WHERE state='published' ORDER BY rowid DESC")});
+  if (action === 'list') {
+    const games = await rows("SELECT id,title,author,goal,state,note,revision FROM studio_games WHERE owner=? ORDER BY rowid DESC",player);
+    const stats = await rows("SELECT game,COUNT(*) AS opened,SUM(finished>0) AS finished,SUM(rounds>1) AS replayed FROM (SELECT game,player,SUM(started) AS rounds,SUM(completed) AS finished FROM studio_plays WHERE game IN (SELECT id FROM studio_games WHERE owner=?) GROUP BY game,player) GROUP BY game",player);
+    const queue = admin ? await rows("SELECT id,title,goal,author,revision FROM studio_games WHERE state='review'") : [];
+    return reply(200,{games,stats,queue});
+  }
+  if (action === 'save') {
+    const {title,author,html,goal,questions} = body;
+    if (![title,author,html,goal].every(x=>typeof x==='string') || !title.trim() || title.length>80 || !author.trim() || author.length>60 || !html.trim() || html.length>90000 || goal.length>300 ||
+       !Array.isArray(questions) || questions.length>100 || questions.some(q=>!q || typeof q.text!=='string' || !q.text.trim() || q.text.length>200 || !Number.isSafeInteger(q.answer)) || (questions.length && (questions.length<25 || !goal.trim() || new Set(questions.map(q=>q.text.trim())).size!==questions.length))) return reply(400,{error:'fields'});
+    const key=id || crypto.randomUUID();
+    const values=[title.trim(),author.trim(),html,goal,JSON.stringify(questions)];
+    const result=id ? await db.prepare("UPDATE studio_games SET title=?,author=?,html=?,goal=?,questions=?,state='draft',revision=revision+1 WHERE id=? AND owner=? AND revision=? AND state IN ('draft','changes')").bind(...values,key,player,revision).run() :
+      await db.prepare("INSERT INTO studio_games(title,author,html,goal,questions,id,owner,state) SELECT ?,?,?,?,?,?,?,'draft' WHERE (SELECT COUNT(*) FROM studio_games WHERE owner=?)<50").bind(...values,key,player,player).run();
+    return reply(result.meta.changes?200:409,{id:key});
+  }
+  const game=await db.prepare('SELECT * FROM studio_games WHERE id=?').bind(String(id||'')).first();
+  if (!game) return reply(404,{});
+  if (action==='play') return reply(200,{title:game.title,html:game.html,state:game.state});
+  if (action==='edit' && (game.owner===player || admin)) return reply(200,{title:game.title,author:game.author,html:game.html,goal:game.goal,questions:JSON.parse(game.questions),revision:game.revision});
+  if (action==='event' && /^[0-9a-f-]{36}$/.test(body.session) && ['open','start','finish'].includes(body.event)) {
+    if(game.state==='published') {
+      if(body.event==='open') await db.prepare('INSERT OR IGNORE INTO studio_plays(game,player,session) VALUES(?,?,?)').bind(id,player,body.session).run();
+      else if(body.event==='start') await db.prepare('UPDATE studio_plays SET started=1 WHERE game=? AND player=? AND session=?').bind(id,player,body.session).run();
+      else await db.prepare('UPDATE studio_plays SET completed=1 WHERE game=? AND player=? AND session=? AND started=1').bind(id,player,body.session).run();
+    }
+    return reply(200,{});
+  }
+  const submit=action==='submit' && game.owner===player && game.state==='draft';
+  const review=admin && game.state==='review' && ['publish','changes'].includes(action);
+  if (!submit && !review) return reply(403,{});
+  const note=typeof body.note==='string'?body.note.trim().slice(0,500):'';
+  if (action==='changes' && !note) return reply(400,{});
+  const changed=await db.prepare('UPDATE studio_games SET state=?,note=?,revision=revision+1 WHERE id=? AND revision=? AND state=?')
+    .bind(submit?'review':action==='publish'?'published':'changes',note,id,revision,game.state).run();
+  return reply(changed.meta.changes?200:409,{});
+}
+async function scheduledMission(db,day) {
+  // Reserve every fourth UTC day for an approved author challenge.
+  const n=Math.floor(Date.parse(day+'T00:00:00Z')/86400000);
+  if(n%4) return dailyMission(day);
+  await studioTables(db);
+  await db.prepare('CREATE TABLE IF NOT EXISTS studio_calendar(day TEXT PRIMARY KEY,game TEXT)').run();
+  await db.prepare("INSERT OR IGNORE INTO studio_calendar(day,game) SELECT ?, (SELECT id FROM studio_games WHERE state='published' AND questions!='[]' ORDER BY id LIMIT 1 OFFSET (? % MAX(1,(SELECT COUNT(*) FROM studio_games WHERE state='published' AND questions!='[]'))))").bind(day,Math.floor(n/4)).run();
+  const g=await db.prepare('SELECT g.* FROM studio_calendar c JOIN studio_games g ON c.game=g.id WHERE c.day=?').bind(day).first();
+  return g?{game:'author_'+g.id,title:g.title,goal:g.goal,bank:JSON.parse(g.questions)}:dailyMission(day);
+}
+function missionQuestions(mission,proof) {
+  if(!mission.bank) return dailyQuestions(mission.game,proof);
+  let seed=parseInt(proof.slice(0,8),16);
+  const bank=mission.bank.slice();
+  for(let i=bank.length-1;i>0;i--) {
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const j=seed%(i+1);
+    [bank[i],bank[j]]=[bank[j],bank[i]];
+  }
+  return bank.slice(0,25);
 }
 
 export async function handleRewards(request, env) {
@@ -116,7 +187,7 @@ export async function handleRewards(request, env) {
   if (request.method === 'OPTIONS') return new Response(null, {status:204, headers});
   if (request.method !== 'POST') return reply(405, {});
   const path = new URL(request.url).pathname;
-  if (!['/rewards/status','/rewards/start','/rewards/claim'].includes(path)) return reply(404, {});
+  if (!['/rewards/status','/rewards/start','/rewards/claim','/rewards/studio'].includes(path)) return reply(404, {});
   const amount = DAILY_UNITS, budget = toUnits(env.PAUZA_BUDGET);
   const botId = env.PAUZA_BOT_ID || String(env.BOT_TOKEN || '').split(':')[0];
   const jetton = JETTON;
@@ -124,7 +195,7 @@ export async function handleRewards(request, env) {
       || budget === null || budget < amount || budget > 100000000000)
     return reply(503, {error:'disabled'});
   const body = await request.text();
-  if (body.length > 16384) return reply(413, {error:'size'});
+  if (body.length > (path === '/rewards/studio' ? 180000 : 16384)) return reply(413, {error:'size'});
   let payload;
   try { payload = JSON.parse(body); } catch { return reply(400, {error:'json'}); }
   const now = Date.now();
@@ -133,22 +204,23 @@ export async function handleRewards(request, env) {
   const day = rewardDay(now);
   const db = env.REWARDS_DB;
   try {
-  const mission = dailyMission(day);
+  if (path === '/rewards/studio') return await studioApi(db,player,String(env.PAUZA_REVIEWERS||'').split(',').map(s=>s.trim()).includes(player),payload,reply);
+  const mission = await scheduledMission(db,day);
   let round, questions;
   if (path === '/rewards/start' && payload.mission === true && payload.game === mission.game) {
     round = await issueRound(env.BOT_TOKEN, player, payload.game, now);
-    questions = dailyQuestions(mission.game,round.proof).map(q => q.text);
+    questions = missionQuestions(mission,round.proof).map(q => q.text);
   }
   if (path === '/rewards/claim') {
     const valid = payload.game === mission.game && await validRound(env.BOT_TOKEN, player, payload.game, payload.round, now)
-      && rewardDay(payload.round.started) === day && wonMission(payload.game, payload.round, payload.answers, now);
+      && rewardDay(payload.round.started) === day && wonMission(payload.game, payload.round, payload.answers, now, mission);
     if (!valid) return reply(400, {error:'round'});
     await db.prepare(grantSQL).bind(jetton, player, day, amount, budget).run();
   }
   const status = await db.prepare(`SELECT COUNT(CASE WHEN player=?2 THEN 1 END) AS days, COALESCE(SUM(CASE WHEN player=?2 THEN amount END),0) AS balance,
     COALESCE(MAX(CASE WHEN player=?2 AND day=?3 THEN amount END),0) AS claimed,
     COALESCE(SUM(amount),0) AS used FROM pauza_rewards_v2 WHERE jetton=?1`).bind(jetton,player,day).first();
-  return reply(200, {round, questions, mission, activeDays:status.days, version:2, resetZone:"UTC", decimals:9, jetton, balance:String(status.balance), claimed:String(status.claimed),
+  return reply(200, {round, questions, mission:{game:mission.game,title:mission.title,goal:mission.goal}, activeDays:status.days, version:2, resetZone:"UTC", decimals:9, jetton, balance:String(status.balance), claimed:String(status.claimed),
     available:status.used <= budget - amount, amount:String(amount), day});
   } catch { return reply(503, {error:'database'}); }
 }
@@ -157,6 +229,7 @@ export async function handleRewards(request, env) {
 export function handlePilot(request, env) {
   return handleRewards(request, {
     REWARDS_DB: env.DB,
+    PAUZA_REVIEWERS: env.PAUZA_REVIEWERS,
     BOT_TOKEN: env.BOT_TOKEN,
     PAUZA_ORIGIN: 'https://mofv231008-commits.github.io',
     PAUZA_BUDGET: '100',

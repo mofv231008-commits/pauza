@@ -1,0 +1,60 @@
+(async()=>{
+  const $=s=>document.querySelector(s), msg=$('#msg'), form=$('#editor');
+  const api=(action,data={})=>PauzaRewards.studio({action,...data});
+  const states={draft:'Черновик',review:'На проверке',changes:'Нужны правки',published:'Опубликована'};
+  function run(fn){return async e=>{try{msg.textContent='';await fn(e)}catch(err){msg.textContent=err.message}}}
+  function button(parent,label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=run(fn);parent.append(b)}
+  function line(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+  let editing=null;
+  async function edit(g){
+    const d=g?await api('edit',{id:g.id}):{html:await (await fetch('template.html')).text(),title:'',author:'',goal:'',questions:[]};
+    editing=g?{id:g.id,revision:d.revision}:null;
+    for(const k of ['title','author','goal','html'])form.elements[k].value=d[k];
+    form.elements.bank.value=d.questions.map(q=>q.text+' | '+q.answer).join('\n');
+    form.hidden=false;form.scrollIntoView();
+  }
+  async function list(){
+    const {games,stats,queue}=await api('list');
+    const mine=$('#mine'),review=$('#review div');mine.replaceChildren();review.replaceChildren();
+    if(!games.length)line(mine,'p','У тебя пока нет черновиков.');
+    function card(g,parent){
+      const el=document.createElement('article');parent.append(el);
+      line(el,'strong',g.title+' · '+g.author);
+      const a=line(el,'a','Открыть игру');a.href='?game='+g.id;
+      const share=line(el,'input','');share.readOnly=true;share.value='https://t.me/Pauzagame_bot/play?startapp=studio_'+g.id;share.setAttribute('aria-label','Ссылка для тестеров');share.onclick=()=>share.select();
+      return el;
+    }
+    for(const g of games){
+      const el=card(g,mine);line(el,'p',states[g.state]+(g.note?' · '+g.note:''));
+      if(['draft','changes'].includes(g.state))button(el,'Редактировать',()=>edit(g));
+      if(g.state==='draft')button(el,'Отправить на проверку',async()=>{await api('submit',g);form.hidden=true;await list()});
+      if(g.state==='published'){const s=stats.find(x=>x.game===g.id)||{};line(el,'p','Игроков открыли: '+(s.opened||0)+' · завершили партию: '+(s.finished||0)+' · начали повторную: '+(s.replayed||0))}
+    }
+    $('#review').hidden=!queue.length;
+    for(const g of queue){const el=card(g,review);
+      button(el,'Посмотреть материалы',async()=>{const d=await api('edit',{id:g.id});line(el,'pre',d.html);line(el,'p',d.goal);for(const q of d.questions)line(el,'small',q.text+' → '+q.answer)});
+      const note=line(el,'textarea','');note.placeholder='Комментарий автору';
+      for(const [action,label] of [['changes','Вернуть на правки'],['publish','Одобрить и опубликовать']])button(el,label,async()=>{await api(action,{id:g.id,revision:g.revision,note:note.value});await list()});
+    }
+  }
+  $('#create').onclick=run(()=>edit(null));
+  $('#file').onchange=run(async e=>{const f=e.target.files[0];if(f){const text=await f.text();if(text.length>90000)throw Error('Файл слишком большой.');form.elements.html.value=text}});
+  form.onsubmit=run(async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(form));const questions=d.bank.trim()?d.bank.trim().split(/\r?\n/).map(row=>{const m=row.match(/^(.+)\s*\|\s*(-?\d+)\s*$/);if(!m)throw Error('Проверь формат вопросов.');return {text:m[1].trim(),answer:Number(m[2])}}):[];delete d.bank;
+    await api('save',{...d,...editing,questions});form.hidden=true;await list();msg.textContent='Черновик сохранён.'});
+  const id=new URLSearchParams(location.search).get('game');
+  if(id)$('#desk').hidden=true;
+  Pauza.init();await Pauza.requireTelegram();
+  await run(async()=>{
+    if(!id)return list();
+    const game=await api('play',{id});$('#player').hidden=false;$('#player h2').textContent=game.title+(game.state==='published'?'':' · тестовая версия');
+    const frame=$('iframe');let session=crypto.randomUUID(),started=false,finished=false;
+    let pending=Promise.resolve();
+    function record(event){const key=session;if(game.state==='published')pending=pending.then(()=>api('event',{id,event,session:key})).catch(()=>{})}
+    record('open');
+    window.addEventListener('message',e=>{if(e.source!==frame.contentWindow)return;
+      if(e.data?.pauzaGame==='start'){if(finished){session=crypto.randomUUID();record('open')}if(!started||finished)record('start');started=true;finished=false}
+      if(e.data?.pauzaGame==='finish'&&started&&!finished){finished=true;record('finish')}
+    });
+    frame.srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; script-src &apos;unsafe-inline&apos;; style-src &apos;unsafe-inline&apos;; img-src data: blob:; media-src data: blob:; form-action &apos;none&apos;; base-uri &apos;none&apos;">'+game.html;
+  })();
+})();

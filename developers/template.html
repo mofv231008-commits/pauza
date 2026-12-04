@@ -1,0 +1,12 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Лови сигнал</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#252321;color:#fff;font:18px system-ui;text-align:center}main{max-width:480px;margin:auto;padding:16px}button{font:inherit;padding:12px;border:0;border-radius:14px;background:#ff995c}#field{height:52vh;background:#363330;border-radius:16px;position:relative}#dot{position:absolute;width:48px;height:48px;border-radius:50%}</style>
+<main><h1>Лови сигнал</h1><p>Коснись как можно больше оранжевых целей за 20 секунд.</p><p id="progress" aria-live="polite"></p><div id="field"><button id="dot" hidden aria-label="Поймать цель"></button></div><p><button id="start">Начать партию</button></p></main>
+<script>
+const dot=document.querySelector('#dot'), start=document.querySelector('#start'), progress=document.querySelector('#progress'), field=document.querySelector('#field');
+let score=0, deadline=0, timer;
+function eventToHost(type){parent.postMessage({pauzaGame:type},'*')}
+function move(){dot.style.left=Math.random()*(field.clientWidth-48)+'px';dot.style.top=Math.random()*(field.clientHeight-48)+'px'}
+function tick(){const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));progress.textContent='Очки: '+score+' · '+left+' сек.';if(!left){clearInterval(timer);dot.hidden=true;start.hidden=false;start.textContent='Ещё партия';eventToHost('finish')}}
+start.onclick=()=>{score=0;deadline=Date.now()+20000;start.hidden=true;dot.hidden=false;eventToHost('start');move();tick();timer=setInterval(tick,200)};
+dot.onclick=()=>{if(Date.now()<deadline){score++;move()}tick()};
+</script></html>

@@ -1,0 +1,12 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Мастерская PAUZA</title>
+<script src="../shared/pauza.js?v=12"></script><script src="../shared/rewards.js?v=9"></script>
+<style>*{box-sizing:border-box}body{margin:0;background:#22211f;color:#f8f4ef;font:16px/1.5 system-ui}main{max-width:640px;margin:auto;padding:20px}a{color:#ffab74}section,article{background:#312f2c;border-radius:16px;padding:16px;margin:12px 0}button{background:#ffa368;color:#27221d;border:0;border-radius:12px;font:inherit;padding:9px 14px;margin:4px;cursor:pointer}input,textarea{display:block;width:100%;background:#201f1d;color:#fff;border:1px solid #686058;border-radius:8px;padding:10px;font:inherit}label{display:block;margin:12px 0}iframe{width:100%;height:72vh;border:0;background:white}h1,h2,p{margin:0 0 12px}small{display:block}#msg{color:#ffc29b}</style>
+<main><a href="../?open=developers">← Разработчикам</a><h1>Мастерская PAUZA</h1><p id="msg" role="status"></p>
+<section id="player" hidden><h2></h2><iframe title="Игра автора" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe></section>
+<div id="desk"><section><h2>Моя первая игра</h2><p>«Лови сигнал» — готовая мобильная игра с таймером, счётом и повторной партией.</p><a href="template.html" download>Скачать HTML</a> · <a href="template.html">Попробовать</a></section>
+<section><h2>Мои игры</h2><button id="create">Новый черновик</button><div id="mine"></div></section>
+<form id="editor" hidden><section><h2>Черновик</h2><label>Название<input name="title" maxlength="80" required></label><label>Имя автора для каталога<input name="author" maxlength="60" required></label>
+<label>Файл игры · один автономный HTML до 90 000 символов<input type="file" id="file" accept=".html,text/html"></label>
+<label>Код игры<textarea name="html" rows="8" maxlength="90000" required></textarea></label>
+<details><summary>Предложить задание дня</summary><label>Цель на пять минут<input name="goal" maxlength="300"></label><label>От 25 до 100 разных вопросов по игре с целым числом в ответе. Одна строка на вопрос, например «Сколько очков даёт пара целей? | 2».<textarea name="bank" rows="5"></textarea></label><small>В ротацию попадают проверенные задания. За 20 правильных ответов из 25 игрок получает 10 PAUZA в пределах фонда.</small></details>
+<button>Сохранить черновик</button></section></form><section id="review" hidden><h2>На проверке</h2><div></div></section></div></main><script src="studio.js"></script></html>

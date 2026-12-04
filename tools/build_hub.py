@@ -94,13 +94,14 @@ TEMPLATE = r'''<!doctype html>
 <meta name="color-scheme" content="light">
 <title>Пауза</title>
 <script src="shared/pauza.js?v=12"></script>
-<script src="shared/rewards.js?v=8"></script>
+<script src="shared/rewards.js?v=9"></script>
 <script>
 /* Ссылка вида t.me/Pauzagame_bot/play?startapp=race сразу открывает нужную игру */
 (function () {
   var known = %%KNOWN%%;
   var wanted = window.Pauza.startParam();
   var versioned = %%VERSIONED%%;
+  if (/^studio_[0-9a-f-]{36}$/.test(wanted)) location.replace('developers/?game='+wanted.slice(7)+location.hash);
   if (wanted && known.indexOf(wanted) !== -1) location.replace((versioned[wanted] || wanted + '/') + location.hash);
 })();
 </script>
@@ -267,6 +268,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
     <button class="chip" id="clear-search" type="button">Сбросить поиск</button>
   </section>
   <div class="hub-games" id="catalog-home">
+  <section id="author-games" hidden><h2>Игры авторов</h2></section>
   <aside class="announcement"><small>НОВОСТИ PAUZA PLAY</small><strong>Готовим PAUZA к выходу на биржу</strong><span>Планируем листинг в ближайшее время. Дату и площадку объявим отдельно.</span></aside>
   <div class="hub-actions">
     <button class="chip" type="button" id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#F28A45" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6" fill="#F28A45"/><circle cx="15.5" cy="15.5" r="1.6" fill="#F28A45"/><circle cx="12" cy="12" r="1.6" fill="#F28A45"/></svg>Случайная игра</button>
@@ -326,7 +328,8 @@ body.gold .hub-head .mark i{background:var(--sun)}
   <section id="developer-panel" aria-labelledby="developer-title" hidden>
     <h2 id="developer-title">Разработчикам</h2>
     <p>Сделай короткую браузерную игру, в которую удобно играть одной рукой, пока ждёшь ответа в чате.</p>
-    <h3>Отправить игру в PAUZA</h3>
+    <a class="chip" href="developers/">Открыть мастерскую</a>
+    <h3>Подача через GitHub</h3>
     <ol><li>Подготовь игровую версию для телефона и ссылку на исходники этой версии.</li><li>В публичной заявке укажи имя автора, цель игры и управление. Для отправки нужен аккаунт GitHub.</li><li>Команда проверит игру и ответит в заявке. После одобрения игра появится в каталоге с именем автора.</li></ol>
     <a class="chip" href="https://github.com/mofv231008-commits/pauza/issues/new?template=game.yml" target="_blank" rel="noopener noreferrer">Подать игру на проверку ↗</a>
     <a class="chip" href="https://github.com/mofv231008-commits/pauza/issues?q=is%3Aissue+author%3A%40me+%22%5BИгра%5D%22" target="_blank" rel="noopener noreferrer">Мои заявки ↗</a>
@@ -344,6 +347,11 @@ body.gold .hub-head .mark i{background:var(--sun)}
   var P = window.Pauza;
   P.init();
   var accountStatus = await P.requireTelegram();
+  P && window.PauzaRewards.studio({action:'catalog'}).then(({games})=>{
+    const box=document.getElementById('author-games');
+    for(const game of games){const a=document.createElement('a');a.className='chip';a.href='developers/?game='+encodeURIComponent(game.id);a.textContent=game.title+' · '+game.author;box.append(a)}
+    box.hidden=!games.length;
+  }).catch(()=>{});
   var GAMES = %%KNOWN%%;
   /* Как подписать рекорд на карточке: слова после числа, 'points', 'ms' или 'clock' */
   var units = %%UNITS%%;
