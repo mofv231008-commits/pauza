@@ -1,0 +1,35 @@
+name: Игра для PAUZA
+description: Отправить готовую браузерную игру на проверку
+title: "[Игра] "
+body:
+  - type: input
+    id: author
+    attributes:
+      label: Имя автора для каталога
+    validations:
+      required: true
+  - type: textarea
+    id: pitch
+    attributes:
+      label: Цель игры и управление на телефоне
+    validations:
+      required: true
+  - type: input
+    id: demo
+    attributes:
+      label: HTTPS-ссылка на игровую версию
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Ссылка на исходники конкретной версии для проверки
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Разрешение
+      options:
+        - label: У меня есть права на игру и её материалы. Разрешаю PAUZA разместить указанную версию с указанием автора.
+          required: true

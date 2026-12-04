@@ -121,7 +121,7 @@ body.hub{overflow-y:auto;overflow-x:hidden;height:auto;min-height:100%}
 .hub-head .mark i{width:16px;height:46px;border-radius:8px}
 .hub-head h1{font-size:34px;display:flex;align-items:center;gap:10px}
 .hub-head .tag{margin:4px 0 0;font-size:15px}
-.hub-nav{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:16px;background:var(--shoulder)}
+.hub-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:16px;background:var(--shoulder)}
 .hub-nav a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;color:var(--lilac);text-decoration:none;font-family:var(--font-display);font-size:13px;font-weight:600}
 .hub-nav svg{width:18px;height:18px;flex:none}
 .hub-nav [aria-current="page"]{background:#F28A45;color:var(--ink)}
@@ -226,9 +226,9 @@ body.gold .hub-head .mark i{background:var(--sun)}
 .theme-track i{width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0004}
 .theme-switch[aria-checked="true"] .theme-track{background:#ed894a}
 .theme-switch[aria-checked="true"] i{transform:translateX(20px);background:#292724}
-.hub-nav::before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:calc(50% - 6px);border-radius:12px;background:#F28A45;pointer-events:none}
+.hub-nav::before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 16px)/3);border-radius:12px;background:#F28A45;pointer-events:none}
 .hub-nav.profile::before{transform:translateX(calc(100% + 4px))}
-.hub-nav a{position:relative}.hub-nav [aria-current="page"]{background:transparent}
+.hub-nav.developers::before{transform:translateX(calc(200% + 8px))}.hub-nav a{position:relative;font-size:clamp(11px,3vw,13px);gap:3px}.hub-nav [aria-current="page"]{background:transparent}
 .wallet-heading,.wallet-info{display:flex;align-items:center;gap:10px}
 .wallet-heading h3,.wallet-info p{margin:0}.wallet-info{align-items:flex-start;color:var(--lilac)}
 .wallet-icon{display:grid;place-items:center;width:36px;height:36px;background:var(--road);color:var(--mint);border-radius:11px}
@@ -323,10 +323,19 @@ body.gold .hub-head .mark i{background:var(--sun)}
       <a class="chip" href="./">Выбрать игру</a>
     </div>
   </section>
+  <section id="developer-panel" aria-labelledby="developer-title" hidden>
+    <h2 id="developer-title">Разработчикам</h2>
+    <p>Сделай короткую браузерную игру, в которую удобно играть одной рукой, пока ждёшь ответа в чате.</p>
+    <h3>Отправить игру в PAUZA</h3>
+    <ol><li>Подготовь игровую версию для телефона и ссылку на исходники этой версии.</li><li>В публичной заявке укажи имя автора, цель игры и управление. Для отправки нужен аккаунт GitHub.</li><li>Команда проверит игру и ответит в заявке. После одобрения игра появится в каталоге с именем автора.</li></ol>
+    <a class="chip" href="https://github.com/mofv231008-commits/pauza/issues/new?template=game.yml" target="_blank" rel="noopener noreferrer">Подать игру на проверку ↗</a>
+    <a class="chip" href="https://github.com/mofv231008-commits/pauza/issues?q=is%3Aissue+author%3A%40me+%22%5BИгра%5D%22" target="_blank" rel="noopener noreferrer">Мои заявки ↗</a>
+  </section>
 </main>
   <nav class="hub-nav" aria-label="Разделы Паузы">
     <a href="?open=games" id="games-tab" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>Игры</a>
     <a href="?open=profile" id="stats-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Профиль</a>
+    <a href="?open=developers" id="developers-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg>Разработчикам</a>
   </nav>
 
 <script>
@@ -348,7 +357,11 @@ body.gold .hub-head .mark i{background:var(--sun)}
   }
   var open = new URLSearchParams(location.search).get('open');
   var start = P.startParam();
-  var showStats = ['profile','stats'].indexOf(open || start) !== -1;
+  function tabFor(route) {
+    if (route === 'stats') return 'profile';
+    return ['profile','developers'].includes(route) ? route : 'games';
+  }
+  var currentTab = tabFor(open || start);
   var cards = document.querySelectorAll('.card');
   cards.forEach(function (card) {
     var access = P.earlyAccess(card.dataset.id, accountStatus);
@@ -442,47 +455,49 @@ body.gold .hub-head .mark i{background:var(--sun)}
 
   var profile = document.getElementById('player-stats'), catalog = document.getElementById('hub-games');
   var nav = document.querySelector('.hub-nav'), refreshStats, catalogScroll = 0;
-  function selectTab(stats, animate) {
-    if (stats && animate) catalogScroll = window.scrollY;
-    showStats = stats;
+  var developers = document.getElementById('developer-panel');
+  function selectTab(tab, animate) {
+    var stats = tab === 'profile';
+    if (currentTab === 'games' && animate) catalogScroll = window.scrollY;
+    currentTab = tab;
     profile.hidden = !stats;
-    catalog.hidden = stats;
-    document.getElementById('hub-tag').hidden = stats;
-    document.title = stats ? 'Пауза · Профиль' : 'Пауза';
+    catalog.hidden = tab !== 'games';
+    developers.hidden = tab !== 'developers';
+    document.getElementById('hub-tag').hidden = catalog.hidden;
+    document.title = {games:'Пауза',profile:'Пауза · Профиль',developers:'Пауза · Разработчикам'}[tab];
     nav.classList.toggle('profile', stats);
+    nav.classList.toggle('developers', !developers.hidden);
     nav.querySelectorAll('a').forEach(function (link) {
-      if ((link.id === 'stats-tab') === stats) link.setAttribute('aria-current', 'page');
+      if (new URL(link.href).searchParams.get('open') === tab) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
-    var active = stats ? profile : catalog;
-    active.classList.toggle('tab-enter', animate);
-    (stats ? catalog : profile).classList.remove('tab-enter');
+    [profile,catalog,developers].forEach(function (panel) { panel.classList.toggle('tab-enter', animate && !panel.hidden); });
     if (stats) {
       if (!refreshStats) refreshStats = initStats();
       refreshStats();
       window.PauzaRewards.show();
     }
-    P.back(stats ? function () { navigate(false); } : null);
-    if (animate) window.scrollTo(0, stats ? 0 : catalogScroll);
+    P.back(tab !== 'games' ? function () { navigate('games'); } : null);
+    if (animate) window.scrollTo(0, tab === 'games' ? catalogScroll : 0);
   }
-  function navigate(stats) {
-    if (stats === showStats) return;
+  function navigate(tab) {
+    if (tab === currentTab) return;
     var url = new URL(location.href);
-    url.searchParams.set('open', stats ? 'profile' : 'games');
+    url.searchParams.set('open', tab);
     history.pushState(null, '', url);
-    selectTab(stats, true);
+    selectTab(tab, true);
   }
   nav.addEventListener('click', function (event) {
     var link = event.target.closest('a');
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    navigate(link.id === 'stats-tab');
+    navigate(tabFor(new URL(link.href).searchParams.get('open')));
   });
   window.addEventListener('popstate', function () {
     var route = new URLSearchParams(location.search).get('open') || start;
-    selectTab(route === 'profile' || route === 'stats', true);
+    selectTab(tabFor(route), true);
   });
-  selectTab(showStats, false);
+  selectTab(currentTab, false);
 
   Array.prototype.forEach.call(cards, function (card) {
     var id = card.getAttribute('data-id');
