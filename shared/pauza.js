@@ -46,6 +46,21 @@
     return false;
   }
 
+  // First public release in UTC, including the days before early access launched.
+  var premieres = {
+    mannequin3d: '2026-11-17',
+    silenthouse: '2026-11-17',
+    pyramid3d: '2026-11-17'
+  };
+  function earlyAccess(game, status) {
+    if (!Object.prototype.hasOwnProperty.call(premieres, game)) return null;
+    var publicAt = Date.parse(premieres[game] + 'T00:00:00Z') + 30 * 86400000;
+    if (Date.parse(status.day + 'T00:00:00Z') >= publicAt) return null;
+    var days = Number.isSafeInteger(status.activeDays) ? status.activeDays : 0;
+    var date = new Date(publicAt).toLocaleDateString('ru-RU', {day:'numeric',month:'long',timeZone:'UTC'});
+    return {locked:days < 5, text:days >= 5 ? 'Ранний доступ открыт' :
+      'Ранний доступ · ' + Math.max(0, days) + '/5 дней с наградой. Для всех с ' + date};
+  }
   var authenticated = false;
   var loginPromise;
   function requireTelegram(game) {
@@ -90,7 +105,21 @@
         try {
           if (!window.PauzaRewards) await import('./rewards.js?v=5');
           // This read-only endpoint verifies Telegram's signature and launch time on the Worker.
-          await window.PauzaRewards.request('status');
+          var status = await window.PauzaRewards.request('status');
+          var access = earlyAccess(game, status);
+          if (access && access.locked) {
+            title.textContent = 'Игра в раннем доступе';
+            note.textContent = access.text;
+            launch.textContent = 'К заданию дня';
+            launch.href = '../daily/';
+            launch.target = '_self';
+            if (!dialog.querySelector('.pz-catalog')) {
+              var catalog = el('a', 'btn btn-ghost pz-catalog', 'Выбрать другую игру');
+              catalog.href = '../?open=games';
+              dialog.insertBefore(catalog, privacy);
+            }
+            return;
+          }
         } catch (err) {
           note.textContent = err.message === 'Открой мини-приложение заново через Telegram.'
             ? 'Срок входа истёк. Открой «Паузу» заново через Telegram.'
@@ -101,7 +130,7 @@
         authenticated = true;
         if (!dialog.showModal) Array.from(document.body.children).forEach(function (child) { child.inert = false; });
         dialog.remove();
-        resolve();
+        resolve(status);
       }
       retry.onclick = verify;
       verify();
@@ -731,6 +760,7 @@
     reduceMotion: reduceMotion,
     init: init,
     requireTelegram: requireTelegram,
+    earlyAccess: earlyAccess,
     setTheme: setTheme,
     startParam: startParam,
     haptic: haptic,

@@ -93,7 +93,7 @@ TEMPLATE = r'''<!doctype html>
 <meta name="theme-color" content="#F1F0EC">
 <meta name="color-scheme" content="light">
 <title>Пауза</title>
-<script src="shared/pauza.js?v=10"></script>
+<script src="shared/pauza.js?v=12"></script>
 <script src="shared/rewards.js?v=8"></script>
 <script>
 /* Ссылка вида t.me/Pauzagame_bot/play?startapp=race сразу открывает нужную игру */
@@ -244,6 +244,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
 .pauza-coin{border-radius:50%;background:#f28a45;color:#292724}
 .pocket{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#33312e;color:#faf7f2;border:3px solid #5b554d;border-radius:16px 16px 24px 16px;padding:16px;margin:12px 0}.pocket div{background:#20201e;border-radius:6px;padding:10px}.pocket p{color:#ffad76}.pocket span{color:#f28a45;white-space:nowrap}
 #console-level{margin:0 0 15px;font-size:14px;color:var(--lilac)}#console-progress{display:block;width:100%;height:8px;margin-top:6px;accent-color:#ed894a}
+.access-note{font-size:12px;line-height:1.35;color:var(--mint);font-weight:600;margin-top:4px}
 </style>
 </head>
 <body class="hub">
@@ -333,7 +334,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
   'use strict';
   var P = window.Pauza;
   P.init();
-  await P.requireTelegram();
+  var accountStatus = await P.requireTelegram();
   var GAMES = %%KNOWN%%;
   /* Как подписать рекорд на карточке: слова после числа, 'points', 'ms' или 'clock' */
   var units = %%UNITS%%;
@@ -349,6 +350,14 @@ body.gold .hub-head .mark i{background:var(--sun)}
   var start = P.startParam();
   var showStats = ['profile','stats'].indexOf(open || start) !== -1;
   var cards = document.querySelectorAll('.card');
+  cards.forEach(function (card) {
+    var access = P.earlyAccess(card.dataset.id, accountStatus);
+    if (!access) return;
+    var badge = document.createElement('span');
+    badge.className = 'access-note';
+    badge.textContent = access.text;
+    card.querySelector('.card-body').appendChild(badge);
+  });
 
   /* Рекорд гонки из первой версии игры */
   if (P.store.get('pz_best_race', null) === null && P.store.get('pz_best', 0) > 0) {
