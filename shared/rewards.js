@@ -58,12 +58,27 @@
     if (account) window.Pauza.store.set(pendingKey, entry);
     return settle(entry);
   }
+  var refreshTimer;
+  var renderVersion = 0;
+  function renderLevel(days) {
+    var box = document.getElementById('console-level');
+    if (!box) return;
+    box.hidden = !Number.isSafeInteger(days) || days < 0;
+    if (box.hidden) return;
+    var progress = days % 5;
+    var remaining = 5 - progress;
+    document.getElementById('console-progress').value = progress;
+    document.getElementById('console-next').textContent = 'До уровня ' + (2 + Math.floor(days / 5)) +
+      ' — ' + remaining + ' ' + window.Pauza.plural(remaining, ['день','дня','дней']) + ' с наградой';
+  }
   window.PauzaRewards = {
     complete:complete,
     request:request, format:format, master:master,
     show:async function () {
       var panel = document.getElementById('reward-panel');
       if (!panel) return;
+      var version = ++renderVersion;
+      clearTimeout(refreshTimer);
       panel.hidden = false;
       try {
         var entry = pending();
@@ -72,6 +87,14 @@
           catch (err) { if (!err.invalidRound) throw err; }
         }
         var data = await request('status');
+        if (version !== renderVersion) return;
+        renderLevel(data.activeDays);
+        if (data.resetZone === 'UTC') {
+          var next = Date.parse(data.day + 'T00:00:00Z') + 86400000;
+          refreshTimer = setTimeout(function () {
+            if (!document.hidden && panel.getClientRects().length) window.PauzaRewards.show();
+          }, Math.max(60000, next - Date.now() + 1000));
+        }
         panel.hidden = false;
         document.getElementById('reward-reset').textContent = data.resetZone === 'UTC'
           ? 'Новая награда открывается в 00:00 UTC (03:00 по Москве).'
@@ -91,6 +114,8 @@
         link.hidden = data.claimed !== '0' || !data.available;
         link.href = './?open=games';
       } catch (err) {
+        if (version !== renderVersion) return;
+        renderLevel(null);
         var screen = document.getElementById('console-display');
         if (screen) screen.textContent = 'Заряд неизвестен';
         document.getElementById('reward-play').hidden = true;
