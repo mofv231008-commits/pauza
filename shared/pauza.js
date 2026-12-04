@@ -46,6 +46,66 @@
     return false;
   }
 
+  var authenticated = false;
+  var loginPromise;
+  function requireTelegram(game) {
+    if (loginPromise) return loginPromise;
+    var dialog = el('dialog', 'pz-login');
+    dialog.setAttribute('aria-labelledby', 'pz-login-title');
+    var title = el('h2', '', 'Вход через Telegram');
+    title.id = 'pz-login-title';
+    var note = el('p', '', 'Проверяем вход…');
+    note.setAttribute('role', 'status');
+    var launch = el('a', 'btn btn-primary', 'Открыть в Telegram');
+    launch.href = game ? PLAY_LINK + '?startapp=' + encodeURIComponent(game) : PLAY_LINK;
+    launch.target = '_top';
+    var retry = el('button', 'btn btn-ghost', 'Повторить проверку');
+    retry.type = 'button';
+    retry.hidden = true;
+    dialog.append(title, note, launch, retry);
+    dialog.addEventListener('cancel', function (event) { event.preventDefault(); });
+    document.body.appendChild(dialog);
+    if (dialog.showModal) dialog.showModal();
+    else {
+      dialog.setAttribute('open', '');
+      Array.from(document.body.children).forEach(function (child) {
+        if (child !== dialog && child.tagName !== 'SCRIPT') child.inert = true;
+      });
+    }
+    loginPromise = new Promise(function (resolve) {
+      async function verify() {
+        retry.hidden = true;
+        var raw = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')
+          || window.Telegram?.WebApp?.initData
+          || safe(function () { return sessionStorage.getItem('pz_reward_auth'); });
+        if (!raw) {
+          note.textContent = 'Открой «Паузу» в Telegram, чтобы войти и играть.';
+          return;
+        }
+        safe(function () { sessionStorage.setItem('pz_reward_auth', raw); });
+        note.textContent = 'Проверяем вход…';
+        try {
+          if (!window.PauzaRewards) await import('./rewards.js?v=5');
+          // This read-only endpoint verifies Telegram's signature and launch time on the Worker.
+          await window.PauzaRewards.request('status');
+        } catch (err) {
+          note.textContent = err.message === 'Открой мини-приложение заново через Telegram.'
+            ? 'Срок входа истёк. Открой «Паузу» заново через Telegram.'
+            : 'Не удалось проверить вход. Повтори проверку или открой приложение в Telegram.';
+          retry.hidden = false;
+          return;
+        }
+        authenticated = true;
+        if (!dialog.showModal) Array.from(document.body.children).forEach(function (child) { child.inert = false; });
+        dialog.remove();
+        resolve();
+      }
+      retry.onclick = verify;
+      verify();
+    });
+    return loginPromise;
+  }
+
   function themeChrome() {
     var chromeColor = document.body && (document.body.classList.contains('hub') || document.body.classList.contains('doc')) ? (document.documentElement.dataset.theme === 'dark' ? NIGHT : SURFACE) : NIGHT;
     postEvent('web_app_set_header_color', { color: chromeColor });
@@ -558,6 +618,7 @@
       if (cfg.onRun) cfg.onRun(!!isResume);
     }
     function begin() {
+      if (!authenticated) return;
       stopCountdown(); clearTimeout(overTimer);
       toastEl.hidden = true;
       startDailyRound();
@@ -637,6 +698,7 @@
     });
 
     init();
+    requireTelegram(cfg.id);
     /* «Назад» в шапке: во время игры ставит на паузу, иначе возвращает к списку игр */
     back(function () {
       if (state === 'running' || state === 'countdown') pause();
@@ -664,6 +726,7 @@
     inTelegram: inTelegram,
     reduceMotion: reduceMotion,
     init: init,
+    requireTelegram: requireTelegram,
     setTheme: setTheme,
     startParam: startParam,
     haptic: haptic,

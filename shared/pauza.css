@@ -150,3 +150,11 @@ body.hub .offer-buy{background:#F28A45;color:#2D2D2B;font-family:var(--font-body
 }
 :root[data-theme="dark"] .overlay .panel{background:var(--panel);border-color:var(--line)}
 :root[data-theme="dark"] .panel .ad-line{background:var(--road)}
+
+.pz-login{position:fixed;inset:0;z-index:10000;margin:auto;width:min(360px,calc(100% - 32px));height:fit-content;padding:24px;background:#292724;color:#faf7f2;border:1px solid #514b44;border-radius:22px;box-shadow:0 12px 40px #0005}
+.pz-login::backdrop{background:#22211f}
+.pz-login h2{font:700 25px/1.15 var(--font-body)}
+.pz-login p{margin:12px 0 20px;color:#d4cbc1}
+.pz-login .btn{display:grid;place-items:center;min-height:46px;text-decoration:none;font:600 15px var(--font-body)}
+.pz-login .btn-primary{background:#f28a45;color:#292724}
+.pz-login .btn-ghost{color:#faf7f2;margin-top:8px;border-color:#716962}

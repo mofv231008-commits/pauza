@@ -93,7 +93,7 @@ TEMPLATE = r'''<!doctype html>
 <meta name="theme-color" content="#F1F0EC">
 <meta name="color-scheme" content="light">
 <title>Пауза</title>
-<script src="shared/pauza.js?v=9"></script>
+<script src="shared/pauza.js?v=10"></script>
 <script src="shared/rewards.js?v=5"></script>
 <script>
 /* Ссылка вида t.me/Pauzagame_bot/play?startapp=race сразу открывает нужную игру */
@@ -107,7 +107,7 @@ TEMPLATE = r'''<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@600;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="shared/pauza.css?v=8">
+<link rel="stylesheet" href="shared/pauza.css?v=10">
 <style>
 /* Экран выбора: шапка, затем разделы. В каждом разделе карточки листаются вбок. */
 body.hub{overflow-y:auto;overflow-x:hidden;height:auto;min-height:100%}
@@ -325,9 +325,11 @@ body.gold .hub-head .mark i{background:var(--sun)}
   </nav>
 
 <script>
-(function () {
+(async function () {
   'use strict';
   var P = window.Pauza;
+  P.init();
+  await P.requireTelegram();
   var GAMES = %%KNOWN%%;
   /* Как подписать рекорд на карточке: слова после числа, 'points', 'ms' или 'clock' */
   var units = %%UNITS%%;
@@ -348,7 +350,6 @@ body.gold .hub-head .mark i{background:var(--sun)}
   if (P.store.get('pz_best_race', null) === null && P.store.get('pz_best', 0) > 0) {
     P.store.set('pz_best_race', P.store.get('pz_best', 0));
   }
-  P.init();
   var theme = document.getElementById('theme');
   function syncTheme() { theme.setAttribute('aria-checked', String(document.documentElement.dataset.theme === 'dark')); }
   theme.onclick = function () { P.setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); syncTheme(); };
