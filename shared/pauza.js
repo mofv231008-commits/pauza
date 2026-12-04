@@ -606,6 +606,7 @@
       if (!dailyRound) return;
       dailyRound.then(async ({status, error}) => {
         if (error) throw error;
+        if (status.mission) return;
         if (status.claimed !== '0') return toast('Сегодня награда уже на игровом балансе.', true);
         if (!status.available) return toast('Фонд наград исчерпан.', true);
         if (!status.round?.proof) throw new Error('Сервер не подтвердил старт партии.');

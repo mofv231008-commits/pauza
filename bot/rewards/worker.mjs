@@ -76,6 +76,36 @@ export function rewardDay(timestamp) {
   return new Date(timestamp).toISOString().slice(0, 10);
 }
 
+const dailyGames = [
+  {game:'binary', title:'Двоичный код', goal:'Переведи двоичные числа в десятичные.'},
+  {game:'multiply', title:'Умножение', goal:'Вычисли произведения.'},
+  {game:'change', title:'Сдача', goal:'Рассчитай сдачу с покупки.'}
+];
+export function dailyMission(day) {
+  return dailyGames[Math.floor(Date.parse(day + 'T00:00:00Z') / 86400000) % dailyGames.length];
+}
+export function dailyQuestions(game, proof) {
+  let seed = parseInt(proof.slice(0,8),16);
+  function pick(max) {
+    seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
+    return Math.floor(seed / 4294967296 * max);
+  }
+  return Array.from({length:25}, () => {
+    const a = 3 + pick(18), b = 3 + pick(12);
+    if (game === 'multiply') return {text:a + ' × ' + b, answer:a*b};
+    if (game === 'binary') {
+      const n = 8 + pick(120);
+      return {text:n.toString(2) + '₂', answer:n};
+    }
+    const cost = a * b + 10, paid = Math.ceil((cost + 1) / 50) * 50;
+    return {text:'Цена ' + cost + ' ₽. Дали ' + paid + ' ₽.', answer:paid-cost};
+  });
+}
+export function wonMission(game, round, answers, now) {
+  if (!round || now < round.started || now - round.started > 300000 || !Array.isArray(answers) || answers.length > 25) return false;
+  return dailyQuestions(game, round.proof).filter((q,i) => q.answer === answers[i]).length >= 20;
+}
+
 export async function handleRewards(request, env) {
   const headers = {'Content-Type':'application/json', 'Cache-Control':'no-store', 'Vary':'Origin'};
   const reply = (status, body) => Response.json(body, {status, headers});
@@ -103,22 +133,22 @@ export async function handleRewards(request, env) {
   const day = rewardDay(now);
   const db = env.REWARDS_DB;
   try {
-  let round;
-  if (path === '/rewards/start') {
-    if (!games.has(payload.game)) return reply(400, {error:'game'});
+  const mission = dailyMission(day);
+  let round, questions;
+  if (path === '/rewards/start' && payload.mission === true && payload.game === mission.game) {
     round = await issueRound(env.BOT_TOKEN, player, payload.game, now);
+    questions = dailyQuestions(mission.game,round.proof).map(q => q.text);
   }
   if (path === '/rewards/claim') {
-    const valid = payload.round ? await validRound(env.BOT_TOKEN, player, payload.game, payload.round, now)
-      && rewardDay(payload.round.started) === day
-      : payload.day === day && solvesTower(payload.moves);
+    const valid = payload.game === mission.game && await validRound(env.BOT_TOKEN, player, payload.game, payload.round, now)
+      && rewardDay(payload.round.started) === day && wonMission(payload.game, payload.round, payload.answers, now);
     if (!valid) return reply(400, {error:'round'});
     await db.prepare(grantSQL).bind(jetton, player, day, amount, budget).run();
   }
   const status = await db.prepare(`SELECT COUNT(CASE WHEN player=?2 THEN 1 END) AS days, COALESCE(SUM(CASE WHEN player=?2 THEN amount END),0) AS balance,
     COALESCE(MAX(CASE WHEN player=?2 AND day=?3 THEN amount END),0) AS claimed,
     COALESCE(SUM(amount),0) AS used FROM pauza_rewards_v2 WHERE jetton=?1`).bind(jetton,player,day).first();
-  return reply(200, {round, activeDays:status.days, version:2, resetZone:"UTC", decimals:9, jetton, balance:String(status.balance), claimed:String(status.claimed),
+  return reply(200, {round, questions, mission, activeDays:status.days, version:2, resetZone:"UTC", decimals:9, jetton, balance:String(status.balance), claimed:String(status.claimed),
     available:status.used <= budget - amount, amount:String(amount), day});
   } catch { return reply(503, {error:'database'}); }
 }

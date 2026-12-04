@@ -109,10 +109,11 @@
         document.getElementById('reward-balance').textContent = format(data.balance) + ' PAUZA';
         document.getElementById('reward-task').textContent = data.claimed !== '0'
           ? 'Сегодня начислено ' + format(data.claimed) + ' PAUZA.'
+          : data.available && data.mission ? data.mission.title + ' · ' + data.mission.goal + ' Нужно 20 верных ответов из 25 за 5 минут. Награда — ' + format(data.amount) + ' PAUZA.'
           : data.available ? 'Заверши партию в любой игре и получи ' + format(data.amount) + ' PAUZA.'
           : 'Фонд этого запуска исчерпан.';
         link.hidden = data.claimed !== '0' || !data.available;
-        link.href = './?open=games';
+        link.href = data.mission ? 'daily/' : './?open=games';
       } catch (err) {
         if (version !== renderVersion) return;
         renderLevel(null);
