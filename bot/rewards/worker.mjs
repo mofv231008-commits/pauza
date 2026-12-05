@@ -115,29 +115,38 @@ async function studioTables(db) {
 }
 async function studioApi(db, player, admin, body, reply) {
   await studioTables(db);
+  // Existing databases already contain studio_games. One additive migration keeps old drafts playable.
+  const hasCard = async () => db.prepare("SELECT name FROM pragma_table_info('studio_games') WHERE name='card'").first();
+  if (!await hasCard()) {
+    try { await db.prepare("ALTER TABLE studio_games ADD COLUMN card TEXT NOT NULL DEFAULT '{}'").run(); }
+    catch (err) { if (!await hasCard()) throw err; }
+  }
   const {action,id,revision} = body;
   const rows = async (sql,...args) => (await db.prepare(sql).bind(...args).all()).results;
-  if (action === 'catalog') return reply(200, {games:await rows("SELECT id,title,author FROM studio_games WHERE state='published' ORDER BY rowid DESC")});
+  if (action === 'catalog') return reply(200, {games:await rows("SELECT id,title,author,json_extract(card,'$.cover') AS cover,json_extract(card,'$.genre') AS genre,json_extract(card,'$.published') AS published FROM studio_games WHERE state='published' ORDER BY published DESC,rowid DESC")});
   if (action === 'list') {
-    const games = await rows("SELECT id,title,author,goal,state,note,revision FROM studio_games WHERE owner=? ORDER BY rowid DESC",player);
+    const games = await rows("SELECT id,title,author,json_extract(card,'$.genre') AS genre,json_extract(card,'$.cover') AS cover,goal,state,note,revision FROM studio_games WHERE owner=? ORDER BY rowid DESC",player);
     const stats = await rows("SELECT game,COUNT(*) AS opened,SUM(finished>0) AS finished,SUM(rounds>1) AS replayed FROM (SELECT game,player,SUM(started) AS rounds,SUM(completed) AS finished FROM studio_plays WHERE game IN (SELECT id FROM studio_games WHERE owner=?) GROUP BY game,player) GROUP BY game",player);
-    const queue = admin ? await rows("SELECT id,title,goal,author,revision FROM studio_games WHERE state='review'") : [];
-    return reply(200,{games,stats,queue});
+    const queue = admin ? await rows("SELECT id,title,goal,author,json_extract(card,'$.genre') AS genre,json_extract(card,'$.cover') AS cover,revision FROM studio_games WHERE state='review'") : [];
+    return reply(200,{games,stats,queue,cardVersion:1});
   }
   if (action === 'save') {
     const {title,author,html,goal,questions} = body;
     if (![title,author,html,goal].every(x=>typeof x==='string') || !title.trim() || title.length>80 || !author.trim() || author.length>60 || !html.trim() || html.length>90000 || goal.length>300 ||
        !Array.isArray(questions) || questions.length>100 || questions.some(q=>!q || typeof q.text!=='string' || !q.text.trim() || q.text.length>200 || !Number.isSafeInteger(q.answer)) || (questions.length && (questions.length<25 || !goal.trim() || new Set(questions.map(q=>q.text.trim())).size!==questions.length))) return reply(400,{error:'fields'});
+    const genres = new Set('story 3d horror meme arcade skill puzzle board memory words duo math'.split(' '));
+    const cover=body.cover||'', genre=body.genre||'';
+    if ((genre && !genres.has(genre)) || typeof cover!=='string' || cover.length>75000 || (cover && !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(cover))) return reply(400,{error:'cover'});
     const key=id || crypto.randomUUID();
-    const values=[title.trim(),author.trim(),html,goal,JSON.stringify(questions)];
-    const result=id ? await db.prepare("UPDATE studio_games SET title=?,author=?,html=?,goal=?,questions=?,state='draft',revision=revision+1 WHERE id=? AND owner=? AND revision=? AND state IN ('draft','changes')").bind(...values,key,player,revision).run() :
-      await db.prepare("INSERT INTO studio_games(title,author,html,goal,questions,id,owner,state) SELECT ?,?,?,?,?,?,?,'draft' WHERE (SELECT COUNT(*) FROM studio_games WHERE owner=?)<50").bind(...values,key,player,player).run();
+    const values=[title.trim(),author.trim(),html,goal,JSON.stringify(questions),JSON.stringify({genre,cover})];
+    const result=id ? await db.prepare("UPDATE studio_games SET title=?,author=?,html=?,goal=?,questions=?,card=?,state='draft',revision=revision+1 WHERE id=? AND owner=? AND revision=? AND state IN ('draft','changes')").bind(...values,key,player,revision).run() :
+      await db.prepare("INSERT INTO studio_games(title,author,html,goal,questions,card,id,owner,state) SELECT ?,?,?,?,?,?,?,?,'draft' WHERE (SELECT COUNT(*) FROM studio_games WHERE owner=?)<50").bind(...values,key,player,player).run();
     return reply(result.meta.changes?200:409,{id:key});
   }
   const game=await db.prepare('SELECT * FROM studio_games WHERE id=?').bind(String(id||'')).first();
   if (!game) return reply(404,{});
   if (action==='play') return reply(200,{title:game.title,html:game.html,state:game.state});
-  if (action==='edit' && (game.owner===player || admin)) return reply(200,{title:game.title,author:game.author,html:game.html,goal:game.goal,questions:JSON.parse(game.questions),revision:game.revision});
+  if (action==='edit' && (game.owner===player || admin)) return reply(200,{...JSON.parse(game.card),title:game.title,author:game.author,html:game.html,goal:game.goal,questions:JSON.parse(game.questions),revision:game.revision});
   if (action==='event' && /^[0-9a-f-]{36}$/.test(body.session) && ['open','start','finish'].includes(body.event)) {
     if(game.state==='published') {
       if(body.event==='open') await db.prepare('INSERT OR IGNORE INTO studio_plays(game,player,session) VALUES(?,?,?)').bind(id,player,body.session).run();
@@ -147,12 +156,13 @@ async function studioApi(db, player, admin, body, reply) {
     return reply(200,{});
   }
   const submit=action==='submit' && game.owner===player && game.state==='draft';
+  if(submit && (!JSON.parse(game.card).genre || !JSON.parse(game.card).cover)) return reply(400,{error:'missing_card'});
   const review=admin && game.state==='review' && ['publish','changes'].includes(action);
   if (!submit && !review) return reply(403,{});
   const note=typeof body.note==='string'?body.note.trim().slice(0,500):'';
   if (action==='changes' && !note) return reply(400,{});
-  const changed=await db.prepare('UPDATE studio_games SET state=?,note=?,revision=revision+1 WHERE id=? AND revision=? AND state=?')
-    .bind(submit?'review':action==='publish'?'published':'changes',note,id,revision,game.state).run();
+  const changed=await db.prepare("UPDATE studio_games SET card=CASE WHEN ?=1 THEN json_set(card,'$.published',?) ELSE card END,state=?,note=?,revision=revision+1 WHERE id=? AND revision=? AND state=?")
+    .bind(action==='publish'?1:0,Date.now(),submit?'review':action==='publish'?'published':'changes',note,id,revision,game.state).run();
   return reply(changed.meta.changes?200:409,{});
 }
 async function scheduledMission(db,day) {
@@ -195,7 +205,7 @@ export async function handleRewards(request, env) {
       || budget === null || budget < amount || budget > 100000000000)
     return reply(503, {error:'disabled'});
   const body = await request.text();
-  if (body.length > (path === '/rewards/studio' ? 180000 : 16384)) return reply(413, {error:'size'});
+  if (body.length > (path === '/rewards/studio' ? 600000 : 16384)) return reply(413, {error:'size'});
   let payload;
   try { payload = JSON.parse(body); } catch { return reply(400, {error:'json'}); }
   const now = Date.now();

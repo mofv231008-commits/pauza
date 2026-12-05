@@ -159,6 +159,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
 .pocket{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#33312e;color:#faf7f2;border:3px solid #5b554d;border-radius:16px 16px 24px 16px;padding:16px;margin:12px 0}.pocket div{background:#20201e;border-radius:6px;padding:10px}.pocket p{color:#ffad76}.pocket span{color:#f28a45;white-space:nowrap}
 #console-level{margin:0 0 15px;font-size:14px;color:var(--lilac)}#console-progress{display:block;width:100%;height:8px;margin-top:6px;accent-color:#ed894a}
 .access-note{font-size:12px;line-height:1.35;color:var(--mint);font-weight:600;margin-top:4px}
+#developer-panel{overflow-wrap:anywhere}#developer-panel .chip{margin:4px 6px 4px 0}#developer-panel li+li{margin-top:6px}.author-art{display:grid;place-items:center;font-size:32px}.card-body{gap:5px;overflow-wrap:anywhere}.hub-nav a{min-width:0}@media(max-width:420px){.hub-nav a{flex-direction:column;padding:4px 2px;gap:2px}}
 </style>
 </head>
 <body class="hub">
@@ -181,19 +182,6 @@ body.gold .hub-head .mark i{background:var(--sun)}
     <button class="chip" id="clear-search" type="button">Сбросить поиск</button>
   </section>
   <div class="hub-games" id="catalog-home">
-  <section id="author-games" hidden><h2>Игры авторов</h2></section>
-  <aside class="announcement"><small>НОВОСТИ PAUZA PLAY</small><strong>Готовим PAUZA к выходу на биржу</strong><span>Планируем листинг в ближайшее время. Дату и площадку объявим отдельно.</span></aside>
-  <div class="hub-actions">
-    <button class="chip" type="button" id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#F28A45" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6" fill="#F28A45"/><circle cx="15.5" cy="15.5" r="1.6" fill="#F28A45"/><circle cx="12" cy="12" r="1.6" fill="#F28A45"/></svg>Случайная игра</button>
-    <a class="chip" href="#support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#FFD84D"/></svg>Поддержать</a>
-  </div>
-
-  <a class="ad-slot" id="ad" href="https://t.me/helpPauza" data-tg>
-    <span class="ad-label">Реклама</span>
-    <span class="ad-text">Хочешь разместить рекламу в «Паузе»?</span>
-    <span class="ad-cta">Написать @helpPauza →</span>
-  </a>
-
   <section class="group" aria-labelledby="g-new">
     <div class="group-head"><h2 class="group-title" id="g-new">Новые игры</h2><span class="group-count">10</span></div>
     <ul class="cards">
@@ -237,6 +225,13 @@ body.gold .hub-head .mark i{background:var(--sun)}
         <span class="art"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="90" fill="#292724"/><rect x="44" y="29" width="72" height="46" rx="12" fill="#45413C" stroke="#C7C0B7" stroke-width="3"/><path d="M49 39h62M56 77v6m48-6v6m11-30h15V36" fill="none" stroke="#C7C0B7" stroke-width="4"/><circle cx="80" cy="52" r="14" fill="#292724" stroke="#FFD84D" stroke-width="2"/><path d="m80 52 7-7" stroke="#FF6B4A" stroke-width="3"/><path d="M61 25q-7-7 0-13m19 12q-7-7 0-13m19 14q-7-7 0-13" fill="none" stroke="#C7C0B7" stroke-width="3"/><path d="m70 76 6-11 4 6 5-10 7 15" fill="#F5AD7A"/></svg></span>
         <span class="card-body"><span class="card-title">Котельная</span><span class="card-desc">Выпускай пар и не заглуши котёл · до проигрыша</span><span class="card-best" hidden></span></span>
       </a></li>
+    </ul>
+  </section>
+
+  <section hidden class="group" aria-labelledby="g-author-games">
+    <div class="group-head"><h2 class="group-title" id="g-author-games">Игры разработчиков</h2><span class="group-count">0</span></div>
+    <ul class="cards">
+
     </ul>
   </section>
 
@@ -1939,6 +1934,54 @@ body.gold .hub-head .mark i{background:var(--sun)}
     </ul>
   </section>
 
+  <section class="group" aria-labelledby="g-math">
+    <div class="group-head"><h2 class="group-title" id="g-math">Счёт и математика</h2><span class="group-count">4</span></div>
+    <ul class="cards">
+      <li><a class="card" href="multiply/" data-id="multiply">
+        <span class="art"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="160" height="100" fill="#33312E"/><text x="80" y="42" font-size="24" font-weight="800" fill="#FAF7F2" text-anchor="middle">7 × 8</text>
+          <g><rect x="36" y="52" width="40" height="18" rx="6" fill="#45413C"/><rect x="84" y="52" width="40" height="18" rx="6" fill="#F28A45"/><rect x="36" y="74" width="40" height="18" rx="6" fill="#45413C"/><rect x="84" y="74" width="40" height="18" rx="6" fill="#45413C"/></g>
+          <g font-size="11" font-weight="800" text-anchor="middle"><text x="56" y="65" fill="#FAF7F2">54</text><text x="104" y="65" fill="#292724">56</text><text x="56" y="87" fill="#FAF7F2">63</text><text x="104" y="87" fill="#FAF7F2">48</text></g>
+          </svg></span>
+        <span class="card-body"><span class="card-title">Умножение</span><span class="card-desc">Таблица умножения на скорость</span><span class="card-best" hidden></span></span>
+      </a></li>
+      <li><a class="card" href="change/" data-id="change">
+        <span class="art"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="160" height="90" fill="#33312E"/>
+          <rect x="24" y="14" width="64" height="62" rx="6" fill="#FAF7F2"/><g fill="#C7C0B7"><rect x="32" y="24" width="48" height="4" rx="2"/><rect x="32" y="34" width="36" height="4" rx="2"/><rect x="32" y="44" width="42" height="4" rx="2"/></g>
+          <text x="56" y="66" font-family="Arial Black" font-size="11" fill="#292724" text-anchor="middle">347 ₽</text>
+          <rect x="98" y="28" width="46" height="26" rx="4" fill="#F28A45"/><text x="121" y="46" font-family="Arial Black" font-size="12" fill="#292724" text-anchor="middle">500</text>
+          <circle cx="112" cy="68" r="8" fill="#FFD84D"/><circle cx="130" cy="68" r="8" fill="#FFD84D"/>
+          </svg></span>
+        <span class="card-body"><span class="card-title">Сдача</span><span class="card-desc">Посчитай сдачу быстрее кассира</span><span class="card-best" hidden></span></span>
+      </a></li>
+      <li><a class="card" href="math/" data-id="math">
+        <span class="art"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="160" height="90" fill="#33312E"/>
+          <text x="80" y="40" font-size="17" text-anchor="middle" fill="#FAF7F2">7 × 8 = 54</text>
+          <circle cx="62" cy="64" r="11" fill="#FF6B4A"/><path d="M57.5 59.5 L66.5 68.5 M66.5 59.5 L57.5 68.5" stroke="#292724" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <circle cx="98" cy="64" r="11" fill="none" stroke="#F28A45" stroke-width="2"/><path d="M92.5 64.5 L96.5 68.5 L103.5 60" stroke="#F28A45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg></span>
+        <span class="card-body"><span class="card-title">Счёт</span><span class="card-desc">Верно или нет? 45 секунд</span><span class="card-best" hidden></span></span>
+      </a></li>
+      <li><a class="card" href="binary/" data-id="binary">
+        <span class="art"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="90" fill="#292724"/><rect x="20" y="15" width="120" height="61" rx="10" fill="#3C3833" stroke="#C7C0B7" stroke-width="2"/><text x="80" y="37" text-anchor="middle" fill="#FFD84D" font-size="20">10</text><rect x="30" y="46" width="22" height="22" rx="5" fill="#F28A45"/><text x="41" y="62" text-anchor="middle" fill="#292724" font-size="12">1</text><rect x="56" y="46" width="22" height="22" rx="5" fill="#292724"/><text x="67" y="62" text-anchor="middle" fill="#C7C0B7" font-size="12">0</text><rect x="82" y="46" width="22" height="22" rx="5" fill="#F28A45"/><text x="93" y="62" text-anchor="middle" fill="#292724" font-size="12">1</text><rect x="108" y="46" width="22" height="22" rx="5" fill="#292724"/><text x="119" y="62" text-anchor="middle" fill="#C7C0B7" font-size="12">0</text></svg></span>
+        <span class="card-body"><span class="card-title">Двоичный пульт</span><span class="card-desc">Включай биты и собирай число · 60 с</span><span class="card-best" hidden></span></span>
+      </a></li>
+    </ul>
+  </section>
+  <aside class="announcement"><small>НОВОСТИ PAUZA PLAY</small><strong>Готовим PAUZA к выходу на биржу</strong><span>Планируем листинг в ближайшее время. Дату и площадку объявим отдельно.</span></aside>
+  <div class="hub-actions">
+    <button class="chip" type="button" id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#F28A45" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6" fill="#F28A45"/><circle cx="15.5" cy="15.5" r="1.6" fill="#F28A45"/><circle cx="12" cy="12" r="1.6" fill="#F28A45"/></svg>Случайная игра</button>
+    <a class="chip" href="#support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#FFD84D"/></svg>Поддержать</a>
+  </div>
+
+  <a class="ad-slot" id="ad" href="https://t.me/helpPauza" data-tg>
+    <span class="ad-label">Реклама</span>
+    <span class="ad-text">Хочешь разместить рекламу в «Паузе»?</span>
+    <span class="ad-cta">Написать @helpPauza →</span>
+  </a>
+
   <section class="group support" id="support" aria-labelledby="g-support">
     <div class="group-head"><h2 class="group-title" id="g-support">Поддержать «Паузу»</h2></div>
     <div class="support-box">
@@ -2022,11 +2065,6 @@ body.gold .hub-head .mark i{background:var(--sun)}
   var P = window.Pauza;
   P.init();
   var accountStatus = await P.requireTelegram();
-  P && window.PauzaRewards.studio({action:'catalog'}).then(({games})=>{
-    const box=document.getElementById('author-games');
-    for(const game of games){const a=document.createElement('a');a.className='chip';a.href='developers/?game='+encodeURIComponent(game.id);a.textContent=game.title+' · '+game.author;box.append(a)}
-    box.hidden=!games.length;
-  }).catch(()=>{});
   var GAMES = ["mannequin3d", "silenthouse", "pyramid3d", "waterjug", "onestroke", "morse", "binary", "weighing", "tightrope", "boiler", "rpsread", "riskdice", "chomp", "space", "race", "flight", "snake", "bounce", "tower", "reaction", "2048", "match3", "fifteen", "mines", "pairs", "simon", "shade", "arrows", "word", "math", "tetris", "runner", "jumper", "moles", "tiles", "knives", "stick", "schulte", "sudoku", "hangman", "slice", "hoops", "pong", "hockey", "balloons", "catch", "aim", "colors", "sort", "lines", "frog", "ski", "fall", "zigzag", "maze", "golf", "bubbles", "ten", "flood", "lights", "gomoku", "connect4", "reversi", "battleship", "bulls", "nonogram", "game24", "anagram", "wordsearch", "capitals", "stress", "diff", "digits", "missing", "stroop", "dots", "pattern", "shells", "tug", "duel", "typing", "voices", "cat", "wrongchat", "grandma", "asteroids", "copter", "lander", "hexagon", "orbit", "pinball", "billiards", "bowling", "darts", "penalty", "keepy", "wire", "neon", "glutton", "archery", "walls", "sokoban", "pipes", "jigsaw", "flow", "parking", "hanoi", "mahjong", "solitaire", "merge", "checkers", "corners", "tictactoe", "dotsboxes", "nim", "morris", "odd", "mirror", "compare", "twins", "clock", "rotate", "cubes", "nback", "multiply", "flags", "proverbs", "antonyms", "chain", "spelling", "roman", "elements", "hockey2", "pong2", "race2", "spamattack", "missile", "helix", "tank", "xonix", "paint", "tron", "defense", "dodge", "traffic", "lumber", "rope", "fishing", "burger", "rhythm", "estimate", "blocks10", "binairo", "knight", "queens", "pegs", "durak", "dominoes", "mancala", "blackjack", "yahtzee", "ladders", "path", "order", "dobble", "unread", "quiz", "truefalse", "riddles", "emojikino", "synonyms", "typer", "subwords", "currency", "dates", "spamfilter", "fractions", "equation", "primes", "sequence", "change", "sumo", "snap", "math2", "battery", "nightshift", "deadfrequency", "lastlift", "ritualseal", "impostorroom"];
   /* Как подписать рекорд на карточке: слова после числа, 'points', 'ms' или 'clock' */
   var units = {"mannequin3d": "tenths", "silenthouse": "tenths", "pyramid3d": ["шар", "шара", "шаров"], "waterjug": "points", "onestroke": "points", "morse": "points", "binary": "points", "weighing": "points", "tightrope": "tenths", "boiler": "tenths", "rpsread": "points", "riskdice": "points", "chomp": "points", "space": "points", "race": "points", "flight": ["арка", "арки", "арок"], "snake": ["яблоко", "яблока", "яблок"], "bounce": ["кирпич", "кирпича", "кирпичей"], "tower": ["этаж", "этажа", "этажей"], "reaction": "ms", "2048": "points", "match3": "points", "fifteen": ["ход", "хода", "ходов"], "mines": "clock", "pairs": ["ход", "хода", "ходов"], "simon": ["шаг", "шага", "шагов"], "shade": ["квадрат", "квадрата", "квадратов"], "arrows": ["стрелка", "стрелки", "стрелок"], "word": ["попытка", "попытки", "попыток"], "math": ["пример", "примера", "примеров"], "tetris": "points", "runner": ["метр", "метра", "метров"], "jumper": ["метр", "метра", "метров"], "moles": ["крот", "крота", "кротов"], "tiles": ["плитка", "плитки", "плиток"], "knives": "points", "stick": "points", "schulte": "tenths", "sudoku": "clock", "hangman": ["слово", "слова", "слов"], "slice": ["фрукт", "фрукта", "фруктов"], "hoops": "points", "pong": ["гол", "гола", "голов"], "hockey": ["гол", "гола", "голов"], "balloons": ["шарик", "шарика", "шариков"], "catch": "points", "aim": "points", "colors": ["звезда", "звезды", "звёзд"], "sort": ["уровень", "уровня", "уровней"], "lines": "points", "frog": ["ряд", "ряда", "рядов"], "ski": "points", "fall": ["этаж", "этажа", "этажей"], "zigzag": ["поворот", "поворота", "поворотов"], "maze": ["лабиринт", "лабиринта", "лабиринтов"], "golf": ["удар", "удара", "ударов"], "bubbles": "points", "ten": ["цифра", "цифры", "цифр"], "flood": ["поле", "поля", "полей"], "lights": ["уровень", "уровня", "уровней"], "gomoku": ["победа", "победы", "побед"], "connect4": ["победа", "победы", "побед"], "reversi": ["победа", "победы", "побед"], "battleship": ["победа", "победы", "побед"], "bulls": ["попытка", "попытки", "попыток"], "nonogram": ["рисунок", "рисунка", "рисунков"], "game24": ["пример", "примера", "примеров"], "anagram": ["слово", "слова", "слов"], "wordsearch": ["слово", "слова", "слов"], "capitals": ["ответ", "ответа", "ответов"], "stress": ["слово", "слова", "слов"], "diff": ["отличие", "отличия", "отличий"], "digits": ["цифра", "цифры", "цифр"], "missing": ["раунд", "раунда", "раундов"], "stroop": ["ответ", "ответа", "ответов"], "dots": ["ответ", "ответа", "ответов"], "pattern": ["клетка", "клетки", "клеток"], "shells": ["раунд", "раунда", "раундов"], "typing": ["ответ", "ответа", "ответов"], "voices": ["голосовое", "голосовых", "голосовых"], "cat": ["письмо", "письма", "писем"], "wrongchat": ["сообщение", "сообщения", "сообщений"], "grandma": ["тарелка", "тарелки", "тарелок"], "asteroids": "points", "copter": ["метр", "метра", "метров"], "lander": ["посадка", "посадки", "посадок"], "hexagon": "tenths", "orbit": ["звезда", "звезды", "звёзд"], "pinball": "points", "billiards": ["шар", "шара", "шаров"], "bowling": ["кегля", "кегли", "кеглей"], "darts": "points", "penalty": ["гол", "гола", "голов"], "keepy": ["удар", "удара", "ударов"], "wire": ["провод", "провода", "проводов"], "neon": ["раунд", "раунда", "раундов"], "glutton": "points", "archery": "points", "walls": ["метр", "метра", "метров"], "sokoban": ["уровень", "уровня", "уровней"], "pipes": ["поле", "поля", "полей"], "jigsaw": ["картинка", "картинки", "картинок"], "flow": ["поле", "поля", "полей"], "parking": ["парковка", "парковки", "парковок"], "hanoi": ["башня", "башни", "башен"], "mahjong": ["пара", "пары", "пар"], "solitaire": ["карта", "карты", "карт"], "merge": "points", "checkers": ["победа", "победы", "побед"], "corners": ["победа", "победы", "побед"], "tictactoe": ["победа", "победы", "побед"], "dotsboxes": ["победа", "победы", "побед"], "nim": ["победа", "победы", "побед"], "morris": ["победа", "победы", "побед"], "odd": ["находка", "находки", "находок"], "mirror": ["узор", "узора", "узоров"], "compare": ["ответ", "ответа", "ответов"], "twins": ["пара", "пары", "пар"], "clock": ["ответ", "ответа", "ответов"], "rotate": ["ответ", "ответа", "ответов"], "cubes": ["ответ", "ответа", "ответов"], "nback": ["ответ", "ответа", "ответов"], "multiply": ["ответ", "ответа", "ответов"], "flags": ["флаг", "флага", "флагов"], "proverbs": ["пословица", "пословицы", "пословиц"], "antonyms": ["ответ", "ответа", "ответов"], "chain": ["звено", "звена", "звеньев"], "spelling": ["слово", "слова", "слов"], "roman": ["ответ", "ответа", "ответов"], "elements": ["ответ", "ответа", "ответов"], "spamattack": "points", "missile": "points", "helix": ["кольцо", "кольца", "колец"], "tank": "points", "xonix": "points", "paint": ["уровень", "уровня", "уровней"], "tron": ["победа", "победы", "побед"], "defense": ["жук", "жука", "жуков"], "dodge": "tenths", "traffic": ["машина", "машины", "машин"], "lumber": ["удар", "удара", "ударов"], "rope": ["метр", "метра", "метров"], "fishing": ["очко", "очка", "очков"], "burger": ["бургер", "бургера", "бургеров"], "rhythm": "points", "estimate": "points", "blocks10": "points", "binairo": "clock", "knight": ["клетка", "клетки", "клеток"], "queens": "clock", "pegs": ["фишка", "фишки", "фишек"], "durak": "points", "dominoes": "points", "mancala": ["камень", "камня", "камней"], "blackjack": ["победа", "победы", "побед"], "yahtzee": "points", "ladders": ["бросок", "броска", "бросков"], "path": ["уровень", "уровня", "уровней"], "order": ["уровень", "уровня", "уровней"], "dobble": ["пара", "пары", "пар"], "unread": ["сообщение", "сообщения", "сообщений"], "quiz": ["ответ", "ответа", "ответов"], "truefalse": ["ответ", "ответа", "ответов"], "riddles": ["отгадка", "отгадки", "отгадок"], "emojikino": ["фильм", "фильма", "фильмов"], "synonyms": ["ответ", "ответа", "ответов"], "typer": ["слово", "слова", "слов"], "subwords": ["буква", "буквы", "букв"], "currency": ["ответ", "ответа", "ответов"], "dates": ["ответ", "ответа", "ответов"], "spamfilter": ["ответ", "ответа", "ответов"], "fractions": ["ответ", "ответа", "ответов"], "equation": ["уравнение", "уравнения", "уравнений"], "primes": ["ответ", "ответа", "ответов"], "sequence": ["ряд", "ряда", "рядов"], "change": ["покупатель", "покупателя", "покупателей"], "battery": "tenths", "nightshift": "points", "deadfrequency": "points", "lastlift": "points", "ritualseal": "points", "impostorroom": "points"};
@@ -2197,6 +2235,35 @@ body.gold .hub-head .mark i{background:var(--sun)}
   cards.forEach(function (card) {
     if (!unique.has(card.dataset.id)) unique.set(card.dataset.id, {title:normalize(card.querySelector('.card-title').textContent), item:card.parentNode});
   });
+  window.PauzaRewards.studio({action:'catalog'}).then(({games})=>{
+    if(!games.length)return;
+    const releases={"mannequin3d": 1794935245000, "silenthouse": 1794934296000, "pyramid3d": 1794903223000, "waterjug": 1794774599000, "onestroke": 1794774599000, "morse": 1794774599000, "binary": 1794774599000, "weighing": 1794774599000, "tightrope": 1794774599000, "boiler": 1794774599000};
+    const group=id=>document.getElementById('g-'+id)?.closest('section');
+    const fresh=group('new'), authors=group('author-games');
+    const candidates=Array.from(fresh.querySelectorAll('li'),item=>({item,time:releases[item.querySelector('a').dataset.id]||0}));
+    function insert(section,item){
+      section.querySelector('.cards').append(item);
+      section.querySelector('.group-count').textContent=section.querySelector('.cards').children.length;
+    }
+    for(const game of games){
+      const item=document.createElement('li');
+      item.innerHTML='<a class="card"><span class="art author-art"></span><span class="card-body"><span class="card-title"></span><span class="card-desc"></span></span></a>';
+      const link=item.firstChild;link.href='developers/?game='+encodeURIComponent(game.id);
+      link.dataset.id='studio_'+game.id;
+      item.querySelector('.card-title').textContent=game.title;
+      item.querySelector('.card-desc').textContent=game.author;
+      const art=item.querySelector('.art');
+      if(game.cover){const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=game.cover;art.append(img)}
+      else art.textContent='🎮';
+      insert(authors,item);
+      unique.set(link.dataset.id,{title:normalize(game.title),item});
+      if(game.genre && group(game.genre))insert(group(game.genre),item.cloneNode(true));
+      candidates.push({item:item.cloneNode(true),time:game.published||Date.UTC(2026,11,5)});
+    }
+    authors.hidden=false;
+    fresh.querySelector('.cards').replaceChildren(...candidates.sort((a,b)=>b.time-a.time).slice(0,10).map(e=>e.item));
+    if(query.value)search();
+  }).catch(()=>{});
   function search() {
     var term = normalize(query.value), count = 0;
     home.hidden = !!term; matches.hidden = !term; list.textContent = '';

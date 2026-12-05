@@ -5,7 +5,7 @@
 about (короткое описание), section, icon (эмодзи для бота), unit (подпись рекорда), art (изображение карточки),
 revision (необязательная версия ссылки).
 """
-import json, pathlib, html
+import json, pathlib, html, subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 data = json.loads((ROOT / 'tools' / 'catalog.json').read_text(encoding='utf-8'))
@@ -50,6 +50,11 @@ rows = []
 fresh = games[:10]
 if fresh:
     rows.append(row('new', 'Новые игры', fresh))
+rows.append(row('author-games','Игры разработчиков',[]).replace('<section class="group"', '<section hidden class="group"'))
+release_dates = {}
+for game in fresh:
+    stamp = subprocess.run(['git','log','-1','--diff-filter=A','--format=%at','--',game['id']+'/index.html'],cwd=ROOT,capture_output=True,text=True).stdout.strip()
+    release_dates[game['id']] = int(stamp or 0)*1000
 # Сюжетные игры также остаются в своих жанровых разделах.
 story_ids = ['space', 'spamattack']
 rows.append(row('story', 'Сюжетные игры', [by_id[i] for i in story_ids]))
@@ -57,6 +62,8 @@ for s in data['sections']:
     items = [g for g in games if g['section'] == s['id']]
     if items:
         rows.append(row(s['id'], s['title'], items))
+
+rows.append(row('math','Счёт и математика',[by_id[k] for k in ['multiply','change','math','binary']]))
 
 units = {}
 for g in games:
@@ -246,6 +253,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
 .pocket{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#33312e;color:#faf7f2;border:3px solid #5b554d;border-radius:16px 16px 24px 16px;padding:16px;margin:12px 0}.pocket div{background:#20201e;border-radius:6px;padding:10px}.pocket p{color:#ffad76}.pocket span{color:#f28a45;white-space:nowrap}
 #console-level{margin:0 0 15px;font-size:14px;color:var(--lilac)}#console-progress{display:block;width:100%;height:8px;margin-top:6px;accent-color:#ed894a}
 .access-note{font-size:12px;line-height:1.35;color:var(--mint);font-weight:600;margin-top:4px}
+#developer-panel{overflow-wrap:anywhere}#developer-panel .chip{margin:4px 6px 4px 0}#developer-panel li+li{margin-top:6px}.author-art{display:grid;place-items:center;font-size:32px}.card-body{gap:5px;overflow-wrap:anywhere}.hub-nav a{min-width:0}@media(max-width:420px){.hub-nav a{flex-direction:column;padding:4px 2px;gap:2px}}
 </style>
 </head>
 <body class="hub">
@@ -268,7 +276,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
     <button class="chip" id="clear-search" type="button">Сбросить поиск</button>
   </section>
   <div class="hub-games" id="catalog-home">
-  <section id="author-games" hidden><h2>Игры авторов</h2></section>
+%%ROWS%%
   <aside class="announcement"><small>НОВОСТИ PAUZA PLAY</small><strong>Готовим PAUZA к выходу на биржу</strong><span>Планируем листинг в ближайшее время. Дату и площадку объявим отдельно.</span></aside>
   <div class="hub-actions">
     <button class="chip" type="button" id="random"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="#F28A45" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6" fill="#F28A45"/><circle cx="15.5" cy="15.5" r="1.6" fill="#F28A45"/><circle cx="12" cy="12" r="1.6" fill="#F28A45"/></svg>Случайная игра</button>
@@ -280,8 +288,6 @@ body.gold .hub-head .mark i{background:var(--sun)}
     <span class="ad-text">Хочешь разместить рекламу в «Паузе»?</span>
     <span class="ad-cta">Написать @helpPauza →</span>
   </a>
-
-%%ROWS%%
 
 %%SUPPORT%%
 
@@ -347,11 +353,6 @@ body.gold .hub-head .mark i{background:var(--sun)}
   var P = window.Pauza;
   P.init();
   var accountStatus = await P.requireTelegram();
-  P && window.PauzaRewards.studio({action:'catalog'}).then(({games})=>{
-    const box=document.getElementById('author-games');
-    for(const game of games){const a=document.createElement('a');a.className='chip';a.href='developers/?game='+encodeURIComponent(game.id);a.textContent=game.title+' · '+game.author;box.append(a)}
-    box.hidden=!games.length;
-  }).catch(()=>{});
   var GAMES = %%KNOWN%%;
   /* Как подписать рекорд на карточке: слова после числа, 'points', 'ms' или 'clock' */
   var units = %%UNITS%%;
@@ -522,6 +523,35 @@ body.gold .hub-head .mark i{background:var(--sun)}
   cards.forEach(function (card) {
     if (!unique.has(card.dataset.id)) unique.set(card.dataset.id, {title:normalize(card.querySelector('.card-title').textContent), item:card.parentNode});
   });
+  window.PauzaRewards.studio({action:'catalog'}).then(({games})=>{
+    if(!games.length)return;
+    const releases=%%RELEASES%%;
+    const group=id=>document.getElementById('g-'+id)?.closest('section');
+    const fresh=group('new'), authors=group('author-games');
+    const candidates=Array.from(fresh.querySelectorAll('li'),item=>({item,time:releases[item.querySelector('a').dataset.id]||0}));
+    function insert(section,item){
+      section.querySelector('.cards').append(item);
+      section.querySelector('.group-count').textContent=section.querySelector('.cards').children.length;
+    }
+    for(const game of games){
+      const item=document.createElement('li');
+      item.innerHTML='<a class="card"><span class="art author-art"></span><span class="card-body"><span class="card-title"></span><span class="card-desc"></span></span></a>';
+      const link=item.firstChild;link.href='developers/?game='+encodeURIComponent(game.id);
+      link.dataset.id='studio_'+game.id;
+      item.querySelector('.card-title').textContent=game.title;
+      item.querySelector('.card-desc').textContent=game.author;
+      const art=item.querySelector('.art');
+      if(game.cover){const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=game.cover;art.append(img)}
+      else art.textContent='🎮';
+      insert(authors,item);
+      unique.set(link.dataset.id,{title:normalize(game.title),item});
+      if(game.genre && group(game.genre))insert(group(game.genre),item.cloneNode(true));
+      candidates.push({item:item.cloneNode(true),time:game.published||Date.UTC(2026,11,5)});
+    }
+    authors.hidden=false;
+    fresh.querySelector('.cards').replaceChildren(...candidates.sort((a,b)=>b.time-a.time).slice(0,10).map(e=>e.item));
+    if(query.value)search();
+  }).catch(()=>{});
   function search() {
     var term = normalize(query.value), count = 0;
     home.hidden = !!term; matches.hidden = !term; list.textContent = '';
@@ -613,6 +643,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
 '''
 
 page = (TEMPLATE
+        .replace('%%RELEASES%%', json.dumps(release_dates))
         .replace('%%KNOWN%%', json.dumps([g['id'] for g in games], ensure_ascii=False))
         .replace('%%VERSIONED%%', json.dumps(versioned_paths, ensure_ascii=False))
         .replace('%%UNITS%%', json.dumps(units, ensure_ascii=False))
