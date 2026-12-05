@@ -190,8 +190,9 @@ function missionQuestions(mission,proof) {
 export async function handleRewards(request, env) {
   const headers = {'Content-Type':'application/json', 'Cache-Control':'no-store', 'Vary':'Origin'};
   const reply = (status, body) => Response.json(body, {status, headers});
-  if (request.headers.get('Origin') !== env.PAUZA_ORIGIN || !env.PAUZA_ORIGIN) return reply(403, {});
-  headers['Access-Control-Allow-Origin'] = env.PAUZA_ORIGIN;
+  const origin = request.headers.get('Origin');
+  if (!origin || ![env.PAUZA_ORIGIN, env.PAUZA_PAGES_ORIGIN].includes(origin)) return reply(403, {});
+  headers['Access-Control-Allow-Origin'] = origin;
   headers['Access-Control-Allow-Headers'] = 'Content-Type';
   headers['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
   if (request.method === 'OPTIONS') return new Response(null, {status:204, headers});
@@ -242,6 +243,7 @@ export function handlePilot(request, env) {
     PAUZA_REVIEWERS: env.PAUZA_REVIEWERS,
     BOT_TOKEN: env.BOT_TOKEN,
     PAUZA_ORIGIN: 'https://mofv231008-commits.github.io',
+    PAUZA_PAGES_ORIGIN: 'https://pauzagame.pages.dev',
     PAUZA_BUDGET: '100',
     PAUZA_REWARDS_ENABLED: env.PAUZA_REWARDS_ENABLED ?? 'true'
   });
