@@ -2236,6 +2236,8 @@ body.gold .hub-head .mark i{background:var(--sun)}
     if (!unique.has(card.dataset.id)) unique.set(card.dataset.id, {title:normalize(card.querySelector('.card-title').textContent), item:card.parentNode});
   });
   window.PauzaRewards.studio({action:'catalog'}).then(({games})=>{
+    const signalTitle=g=>normalize(g.title)==='лови сигнал';
+    games=games.filter(g=>g.cover||!signalTitle(g)||!games.some(other=>other.cover&&signalTitle(other)&&other.author===g.author));
     if(!games.length)return;
     const releases={"mannequin3d": 1794935245000, "silenthouse": 1794934296000, "pyramid3d": 1794903223000, "waterjug": 1794774599000, "onestroke": 1794774599000, "morse": 1794774599000, "binary": 1794774599000, "weighing": 1794774599000, "tightrope": 1794774599000, "boiler": 1794774599000};
     const group=id=>document.getElementById('g-'+id)?.closest('section');

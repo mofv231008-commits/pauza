@@ -74,6 +74,11 @@
   window.PauzaRewards = {
     studio:async function (data) {
       const response=await fetch('https://pauza-bot.mofv231008.workers.dev/rewards/studio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,initData}),redirect:'error',signal:AbortSignal.timeout(15000)});
+      if(!response.ok){
+        const reason=await response.clone().json().catch(()=>({}));
+        if(reason.error==='duplicate_game'||reason.error==='duplicate_or_changed')throw Error('Такая игра уже есть в каталоге или на проверке, либо заявка изменилась. Обнови список.');
+        if(reason.error==='unsafe_game')throw Error('Проверка кода заблокировала игру. Удали внешние скрипты, сетевые запросы, формы и динамическое выполнение кода.');
+      }
       if(!response.ok) throw Error(({400:'Проверь поля игры, вопросы и комментарий.',401:'Открой PAUZA заново через Telegram.',403:'Нет доступа к этому действию.',404:'Игра или сервис мастерской недоступны.',409:'Версия изменилась или достигнут лимит черновиков. Обнови страницу.'})[response.status]||'Мастерская временно недоступна.');
       return response.json();
     },

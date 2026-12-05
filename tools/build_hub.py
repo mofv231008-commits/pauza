@@ -524,6 +524,8 @@ body.gold .hub-head .mark i{background:var(--sun)}
     if (!unique.has(card.dataset.id)) unique.set(card.dataset.id, {title:normalize(card.querySelector('.card-title').textContent), item:card.parentNode});
   });
   window.PauzaRewards.studio({action:'catalog'}).then(({games})=>{
+    const signalTitle=g=>normalize(g.title)==='лови сигнал';
+    games=games.filter(g=>g.cover||!signalTitle(g)||!games.some(other=>other.cover&&signalTitle(other)&&other.author===g.author));
     if(!games.length)return;
     const releases=%%RELEASES%%;
     const group=id=>document.getElementById('g-'+id)?.closest('section');

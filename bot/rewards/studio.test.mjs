@@ -22,3 +22,12 @@ const [s]=(await call('list')).stats;assert.deepEqual([s.opened,s.finished,s.rep
 const mission=await scheduledMission(db,new Date(20800*86400000).toISOString().slice(0,10));assert.equal(mission.game,'author_'+id);
 assert.equal(missionQuestions(mission,'12345678').length,25);
 console.log('Studio draft, test, review, publish, analytics and mission checks passed.');
+for(const [title,html,status] of [['A','another game',409],['Different title',game.html,409],['External game','<script src="external.js"></script>',422]]){
+  const draft=await call('save',{...game,title,html});
+  assert.equal((await call('submit',{id:draft.id,revision:1})).status,status);
+}
+for(const [id,cover] of [['old',''],['keep',game.cover]]){
+ sql.prepare("INSERT INTO studio_games(id,owner,title,author,html,goal,questions,state,card) VALUES(?,'671097519','Лови сигнал','Автор','test','','[]','published',?)").run(id,JSON.stringify({cover}));
+}
+assert.equal((await call('play',{id:'old'})).status,404);
+assert.equal((await call('play',{id:'keep'})).status,200);

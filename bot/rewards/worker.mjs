@@ -113,6 +113,16 @@ const studioSchema = [
 async function studioTables(db) {
   await db.batch(studioSchema.map(sql => db.prepare(sql)));
 }
+const studioReservedTitles=new Set(["2048 за минуту", "24", "азбука морзе", "анаграммы", "антонимы", "астероиды", "бабушка кормит", "башня", "бегун", "бильярд", "бинарио", "близнецы", "блоки", "блоки 10×10", "больше-меньше", "боулинг", "броски", "бургерная", "быки и коровы", "было?", "валюты", "вертолет", "весовая", "викторина", "виселица", "вниз", "гексагон", "голосовые", "гольф", "гонка", "дартс", "даты истории", "двадцать одно", "двоичный пульт", "десятка", "дом тишины", "домино", "дроби", "дровосек", "дубль", "дурак", "дуэль", "загадки", "заливка", "запомни число", "заряд 1%", "защита базы", "звездолет", "зеркало", "зигзаг", "змеи и лестницы", "змейка", "калах", "камень, ножницы…", "кино в эмодзи", "колбы", "косынка", "кот на клавиатуре", "котельная", "который час", "крестики-нолики", "кроты", "кубики", "лабиринт", "линии", "лишний", "ловец", "лук", "маджонг", "манекен", "мельница", "мертвая частота", "морской бой", "мостик", "на глаз", "найди икс", "наперегонки", "наперстки", "нарезка", "не жадничай", "не тот чат", "неон", "непрочитанные", "ножи", "ночная смена", "обжора", "одним росчерком", "орбита", "орфография", "отличия", "отскок", "оттенок", "пазл", "парковка", "пары", "пенальти", "перелей", "перетягивание", "переход", "печатает…", "печать", "пинбол", "пинг-понг", "пинг-понг вдвоем", "плитки", "поворот", "повтори", "подмена", "покер на костях", "покраска", "полет", "порядок", "посадка", "последний лифт", "пословицы", "правда или ложь", "провод", "продолжи ряд", "простые числа", "прыгун", "пузыри", "путь", "пятнашки", "пять в ряд", "равновесие", "ракеты", "реакция", "реверси", "римские цифры", "ритм", "русский бильярд 3d", "рыбалка", "сапер", "свет", "световой след", "светофор", "сдача", "синонимы", "сколько точек", "скоропечать", "слалом", "слияние", "слова из слова", "слово", "снап", "соедини", "солитер", "спам или нет", "спам-атака", "спираль", "спички", "стены", "столицы", "стрелки", "судоку", "сумо", "счет", "счет вдвоем", "танчики", "тарзанка", "территория", "тир", "точки и квадраты", "три в ряд", "трубы", "уворот", "уголки", "ударения", "узор", "умножение", "ферзи", "филворд", "флаги", "ханойская башня", "ход конем", "хоккей", "хоккей вдвоем", "цвет слова", "цвета", "цепочка", "чего не хватает", "чеканка", "четыре в ряд", "шарики", "шашки", "шоколадная ловушка", "шульте", "элементы", "японский рисунок", "ящики"]);
+function inspectGame(source) {
+  // Workshop games run offline and communicate scores through postMessage.
+  if (/<\s*(?:iframe|object|embed|base|form)\b|<script\b[^>]*\bsrc\s*=|<meta\b[^>]*http-equiv\s*=\s*["']?refresh/i.test(source))
+    return 'В игре есть внешнее содержимое, форма или перенаправление.';
+  if (/\b(?:eval|Function|fetch|importScripts|WebSocket|XMLHttpRequest|EventSource|sendBeacon|import)\s*\(|\bdocument\s*\.\s*cookie\b|\blocation\s*\.\s*(?:replace|assign)\s*\(/.test(source))
+    return 'В коде обнаружены сетевые запросы, доступ к cookies или динамическое выполнение кода.';
+  return '';
+}
+
 async function studioApi(db, player, admin, body, reply) {
   await studioTables(db);
   // Existing databases already contain studio_games. One additive migration keeps old drafts playable.
@@ -121,11 +131,17 @@ async function studioApi(db, player, admin, body, reply) {
     try { await db.prepare("ALTER TABLE studio_games ADD COLUMN card TEXT NOT NULL DEFAULT '{}'").run(); }
     catch (err) { if (!await hasCard()) throw err; }
   }
+  // Retire only the owner's coverless release once its illustrated replacement is live.
+  await db.prepare(`UPDATE studio_games AS old SET state='archived',revision=revision+1
+    WHERE old.owner='671097519' AND old.state='published' AND trim(old.title)='Лови сигнал'
+    AND COALESCE(json_extract(old.card,'$.cover'),'')=''
+    AND EXISTS (SELECT 1 FROM studio_games newer WHERE newer.owner=old.owner AND newer.state='published'
+      AND trim(newer.title)=trim(old.title) AND length(json_extract(newer.card,'$.cover'))>0)`).run();
   const {action,id,revision} = body;
   const rows = async (sql,...args) => (await db.prepare(sql).bind(...args).all()).results;
   if (action === 'catalog') return reply(200, {games:await rows("SELECT id,title,author,json_extract(card,'$.cover') AS cover,json_extract(card,'$.genre') AS genre,json_extract(card,'$.published') AS published FROM studio_games WHERE state='published' ORDER BY published DESC,rowid DESC")});
   if (action === 'list') {
-    const games = await rows("SELECT id,title,author,json_extract(card,'$.genre') AS genre,json_extract(card,'$.cover') AS cover,goal,state,note,revision FROM studio_games WHERE owner=? ORDER BY rowid DESC",player);
+    const games = await rows("SELECT id,title,author,json_extract(card,'$.genre') AS genre,json_extract(card,'$.cover') AS cover,goal,state,note,revision FROM studio_games WHERE owner=? AND state!='archived' ORDER BY rowid DESC",player);
     const stats = await rows("SELECT game,COUNT(*) AS opened,SUM(finished>0) AS finished,SUM(rounds>1) AS replayed FROM (SELECT game,player,SUM(started) AS rounds,SUM(completed) AS finished FROM studio_plays WHERE game IN (SELECT id FROM studio_games WHERE owner=?) GROUP BY game,player) GROUP BY game",player);
     const queue = admin ? await rows("SELECT id,title,goal,author,json_extract(card,'$.genre') AS genre,json_extract(card,'$.cover') AS cover,revision FROM studio_games WHERE state='review'") : [];
     return reply(200,{games,stats,queue,cardVersion:1});
@@ -144,7 +160,8 @@ async function studioApi(db, player, admin, body, reply) {
     return reply(result.meta.changes?200:409,{id:key});
   }
   const game=await db.prepare('SELECT * FROM studio_games WHERE id=?').bind(String(id||'')).first();
-  if (!game) return reply(404,{});
+  if (!game || game.state==='archived') return reply(404,{});
+  if (action==='play' && inspectGame(game.html)) return reply(422,{error:'unsafe_game'});
   if (action==='play') return reply(200,{title:game.title,html:game.html,state:game.state});
   if (action==='edit' && (game.owner===player || admin)) return reply(200,{...JSON.parse(game.card),title:game.title,author:game.author,html:game.html,goal:game.goal,questions:JSON.parse(game.questions),revision:game.revision});
   if (action==='event' && /^[0-9a-f-]{36}$/.test(body.session) && ['open','start','finish'].includes(body.event)) {
@@ -161,9 +178,20 @@ async function studioApi(db, player, admin, body, reply) {
   if (!submit && !review) return reply(403,{});
   const note=typeof body.note==='string'?body.note.trim().slice(0,500):'';
   if (action==='changes' && !note) return reply(400,{});
-  const changed=await db.prepare("UPDATE studio_games SET card=CASE WHEN ?=1 THEN json_set(card,'$.published',?) ELSE card END,state=?,note=?,revision=revision+1 WHERE id=? AND revision=? AND state=?")
-    .bind(action==='publish'?1:0,Date.now(),submit?'review':action==='publish'?'published':'changes',note,id,revision,game.state).run();
-  return reply(changed.meta.changes?200:409,{});
+  let titleKey='', fingerprint='';
+  if(submit || action==='publish'){
+    if(inspectGame(game.html)) return reply(422,{error:'unsafe_game'});
+    titleKey=game.title.normalize('NFKC').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+    const scripts=Array.from(game.html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi),m=>m[1]).join('\n').trim();
+    const bytes=await crypto.subtle.digest('SHA-256',encoder.encode((scripts||game.html).replace(/\r\n?/g,'\n').trim()));
+    fingerprint=Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+    const others=await rows("SELECT title FROM studio_games WHERE id!=? AND state IN ('published','review')",id);
+    if(studioReservedTitles.has(titleKey))return reply(409,{error:'duplicate_game'});
+    if(others.some(x=>x.title.normalize('NFKC').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim()===titleKey))return reply(409,{error:'duplicate_game'});
+  }
+  const changed=await db.prepare("UPDATE studio_games SET card=CASE WHEN ?=1 THEN json_set(card,'$.published',?,'$.hash',?,'$.titleKey',?) ELSE json_set(card,'$.hash',?,'$.titleKey',?) END,state=?,note=?,revision=revision+1 WHERE id=? AND revision=? AND state=? AND (?=0 OR NOT EXISTS (SELECT 1 FROM studio_games other WHERE other.id!=? AND other.state IN ('review','published') AND (json_extract(other.card,'$.hash')=? OR json_extract(other.card,'$.titleKey')=? OR other.html=?)))")
+    .bind(action==='publish'?1:0,Date.now(),fingerprint,titleKey,fingerprint,titleKey,submit?'review':action==='publish'?'published':'changes',note,id,revision,game.state,submit||action==='publish'?1:0,id,fingerprint,titleKey,game.html).run();
+  return reply(changed.meta.changes?200:409,changed.meta.changes?{}:{error:'duplicate_or_changed'});
 }
 async function scheduledMission(db,day) {
   // Reserve every fourth UTC day for an approved author challenge.

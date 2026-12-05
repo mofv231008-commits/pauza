@@ -1,4 +1,13 @@
 (async()=>{
+function inspectGame(source) {
+  // Workshop games run offline and communicate scores through postMessage.
+  if (/<\s*(?:iframe|object|embed|base|form)\b|<script\b[^>]*\bsrc\s*=|<meta\b[^>]*http-equiv\s*=\s*["']?refresh/i.test(source))
+    return 'В игре есть внешнее содержимое, форма или перенаправление.';
+  if (/\b(?:eval|Function|fetch|importScripts|WebSocket|XMLHttpRequest|EventSource|sendBeacon|import)\s*\(|\bdocument\s*\.\s*cookie\b|\blocation\s*\.\s*(?:replace|assign)\s*\(/.test(source))
+    return 'В коде обнаружены сетевые запросы, доступ к cookies или динамическое выполнение кода.';
+  return '';
+}
+
   const $=s=>document.querySelector(s), msg=$('#msg'), form=$('#editor');
   const api=(action,data={})=>PauzaRewards.studio({action,...data});
   const states={draft:'Черновик',review:'На проверке',changes:'Нужны правки',published:'Опубликована'};
@@ -70,7 +79,7 @@
   Pauza.init();await Pauza.requireTelegram();
   await run(async()=>{
     if(!id)return list();
-    const game=await api('play',{id});$('#player').hidden=false;$('#player h2').textContent=game.title+(game.state==='published'?'':' · тестовая версия');
+    const game=await api('play',{id});const warning=inspectGame(game.html);if(warning)throw Error(warning);$('#player').hidden=false;$('#player h2').textContent=game.title+(game.state==='published'?'':' · тестовая версия');
     const frame=$('iframe');let session=crypto.randomUUID(),started=false,finished=false;
     let pending=Promise.resolve();
     function record(event){const key=session;if(game.state==='published')pending=pending.then(()=>api('event',{id,event,session:key})).catch(()=>{})}
