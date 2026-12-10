@@ -165,9 +165,11 @@ async function studioApi(db, player, admin, body, reply) {
   }
   const game=await db.prepare('SELECT * FROM studio_games WHERE id=?').bind(String(id||'')).first();
   if (!game || game.state==='archived') return reply(404,{});
+  const reviewer = admin && game.state==='review';
+  if (game.state!=='published' && game.owner!==player && !reviewer) return reply(404,{});
   if (action==='play' && inspectGame(game.html)) return reply(422,{error:'unsafe_game'});
   if (action==='play') return reply(200,{title:game.title,html:game.html,state:game.state});
-  if (action==='edit' && (game.owner===player || admin)) return reply(200,{...JSON.parse(game.card),title:game.title,author:game.author,html:game.html,goal:game.goal,questions:JSON.parse(game.questions),revision:game.revision});
+  if (action==='edit' && (game.owner===player || reviewer)) return reply(200,{...JSON.parse(game.card),title:game.title,author:game.author,html:game.html,goal:game.goal,questions:JSON.parse(game.questions),revision:game.revision});
   if(action==='heartbeat'){
     if(game.state!=='published' || player===game.owner)return reply(200,{});
     const active=await db.prepare("SELECT 1 AS ok FROM studio_plays WHERE game=? AND player=? AND session=? AND started=1 AND completed=0").bind(id,player,String(body.session||'')).first();

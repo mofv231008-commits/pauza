@@ -54,7 +54,9 @@ function inspectGame(source) {
       if(g.genre){const option=Array.from(form.elements.genre.options).find(o=>o.value===g.genre);if(option)line(el,'small',option.textContent)}
       line(el,'strong',g.title+' · '+g.author);
       const a=line(el,'a','Открыть игру');a.href='?game='+g.id;
-      const share=line(el,'input','');share.readOnly=true;share.value='https://t.me/Pauzagame_bot/play?startapp=studio_'+g.id;share.setAttribute('aria-label','Ссылка для тестеров');share.onclick=()=>share.select();
+      if(g.state==='published'){
+        const share=line(el,'input','');share.readOnly=true;share.value='https://t.me/Pauzagame_bot/play?startapp=studio_'+g.id;share.setAttribute('aria-label','Ссылка на опубликованную игру');share.onclick=()=>share.select();
+      }
       return el;
     }
     for(const g of games){

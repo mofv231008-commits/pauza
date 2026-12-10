@@ -9,13 +9,20 @@ const db={prepare,batch:xs=>xs.forEach(x=>x.run())},call=(action,body={},owner='
 const game={genre:'arcade',cover:'data:image/jpeg;base64,/9j/AAAA',title:'A',author:'B',html:'test',goal:'count',questions:Array.from({length:25},(_,i)=>({text:String(i),answer:i}))};
 const {id}=await call('save',game);
 assert.equal((await call('catalog')).games.length,0);
-assert.equal((await call('play',{id},'2')).html,'test');
+assert.equal((await call('play',{id})).html,'test');
+for(const action of ['play','edit']){
+  assert.equal((await call(action,{id},'2')).status,404);
+  assert.equal((await call(action,{id},'3',true)).status,404);
+}
 assert.equal((await call('submit',{id,revision:1})).status,200);
+assert.equal((await call('play',{id},'3',true)).status,200);
+assert.equal((await call('play',{id},'2')).status,404);
 assert.equal((await call('publish',{id,revision:2})).status,403);
 assert.equal((await call('changes',{id,revision:2,note:'fix'},'3',true)).status,200);
 assert.equal((await call('save',{...game,id,revision:3})).status,200);
 assert.equal((await call('submit',{id,revision:4})).status,200);
 assert.equal((await call('publish',{id,revision:5},'3',true)).status,200);
+assert.equal((await call('play',{id},'2')).status,200);
 const published=(await call('catalog')).games;assert.equal(published.length,1);assert.equal(published[0].genre,'arcade');assert.equal(published[0].cover,game.cover);assert.ok(published[0].published>0);
 for(const session of [crypto.randomUUID(),crypto.randomUUID()])for(const event of ['open','start','finish'])await call('event',{id,session,event});
 const [s]=(await call('list')).stats;assert.deepEqual([s.opened,s.finished,s.replayed],[1,1,1]);
