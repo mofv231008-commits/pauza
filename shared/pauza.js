@@ -82,6 +82,8 @@
     privacy.style.cssText = 'display:block;margin-top:14px;color:#d4cbc1;font-size:14px';
     dialog.append(title, note, launch, retry, privacy);
     dialog.addEventListener('cancel', function (event) { event.preventDefault(); });
+    function showLogin() {
+      if (dialog.isConnected) return;
     document.body.appendChild(dialog);
     if (dialog.showModal) dialog.showModal();
     else {
@@ -90,13 +92,16 @@
         if (child !== dialog && child.tagName !== 'SCRIPT') child.inert = true;
       });
     }
+    }
     loginPromise = new Promise(function (resolve) {
       async function verify() {
         retry.hidden = true;
         var raw = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')
           || window.Telegram?.WebApp?.initData
+          || safe(function () { return JSON.parse(sessionStorage.getItem('__telegram__initParams') || '{}').tgWebAppData; })
           || safe(function () { return sessionStorage.getItem('pz_reward_auth'); });
         if (!raw) {
+          showLogin();
           note.textContent = 'Открой «Паузу» в Telegram, чтобы войти и играть.';
           return;
         }
@@ -108,6 +113,7 @@
           var status = await window.PauzaRewards.request('status');
           var access = earlyAccess(game, status);
           if (access && access.locked) {
+            showLogin();
             title.textContent = 'Игра в раннем доступе';
             note.textContent = access.text;
             launch.textContent = 'К заданию дня';
@@ -121,6 +127,7 @@
             return;
           }
         } catch (err) {
+          showLogin();
           note.textContent = err.message === 'Открой мини-приложение заново через Telegram.'
             ? 'Срок входа истёк. Открой «Паузу» заново через Telegram.'
             : 'Не удалось проверить вход. Повтори проверку или открой приложение в Telegram.';

@@ -61,7 +61,10 @@ function inspectGame(source) {
       const el=card(g,mine);line(el,'p',states[g.state]+(g.note?' · '+g.note:''));
       if(['draft','changes'].includes(g.state))button(el,'Редактировать',()=>edit(g));
       if(g.state==='draft')button(el,'Отправить на проверку',async()=>{if(!g.cover||!g.genre){await edit(g);throw Error('Выбери раздел, добавь обложку и сохрани черновик.')}await api('submit',{id:g.id,revision:g.revision});form.hidden=true;await list()});
-      if(g.state==='published'){const s=stats.find(x=>x.game===g.id)||{};line(el,'p','Игроков открыли: '+(s.opened||0)+' · завершили партию: '+(s.finished||0)+' · начали повторную: '+(s.replayed||0))}
+      if(g.state==='published'){
+        const progress=data.engagement?.find(x=>x.id===g.id);
+        if(progress)line(el,'p',progress.awarded?'Бонус автора: 100 PAUZA начислены.':'Бонус автора: '+progress.qualified+'/20 игроков провели в игре по 2 минуты. Награда — 100 PAUZA.');
+        const s=stats.find(x=>x.game===g.id)||{};line(el,'p','Игроков открыли: '+(s.opened||0)+' · завершили партию: '+(s.finished||0)+' · начали повторную: '+(s.replayed||0))}
     }
     $('#review').hidden=!queue.length;
     for(const g of queue){const el=card(g,review);
@@ -83,11 +86,19 @@ function inspectGame(source) {
     const frame=$('iframe');let session=crypto.randomUUID(),started=false,finished=false;
     let pending=Promise.resolve();
     function record(event){const key=session;if(game.state==='published')pending=pending.then(()=>api('event',{id,event,session:key})).catch(()=>{})}
+    let lastInput=0, sending=false;
+    const channel=crypto.randomUUID();
+    setInterval(async()=>{
+      if(sending || !started || finished || document.hidden || Date.now()-lastInput>30000 || game.state!=='published')return;
+      sending=true;
+      try{await api('heartbeat',{id,session})}catch{}finally{sending=false}
+    },15000);
     record('open');
     window.addEventListener('message',e=>{if(e.source!==frame.contentWindow)return;
+      if(e.data?.activity===channel){lastInput=Date.now();return}
       if(e.data?.pauzaGame==='start'){if(finished){session=crypto.randomUUID();record('open')}if(!started||finished)record('start');started=true;finished=false}
       if(e.data?.pauzaGame==='finish'&&started&&!finished){finished=true;record('finish')}
     });
-    frame.srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; script-src &apos;unsafe-inline&apos;; style-src &apos;unsafe-inline&apos;; img-src data: blob:; media-src data: blob:; form-action &apos;none&apos;; base-uri &apos;none&apos;">'+game.html;
+    frame.srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; script-src &apos;unsafe-inline&apos;; style-src &apos;unsafe-inline&apos;; img-src data: blob:; media-src data: blob:; form-action &apos;none&apos;; base-uri &apos;none&apos;">'+ '<script>for(const event of ["pointerdown","keydown","touchstart"])addEventListener(event,e=>{if(e.isTrusted)parent.postMessage({activity:'+JSON.stringify(channel)+'},"*")},{capture:true,passive:true})<\/script>'+game.html;
   })();
 })();

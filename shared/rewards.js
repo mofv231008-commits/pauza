@@ -5,7 +5,7 @@
     if (initData) sessionStorage.setItem('pz_reward_auth', initData);
     else {
       var telegramLaunch = JSON.parse(sessionStorage.getItem('__telegram__initParams') || '{}');
-      initData = window.Telegram?.WebApp?.initData || sessionStorage.getItem('pz_reward_auth') || telegramLaunch.tgWebAppData;
+      initData = window.Telegram?.WebApp?.initData || telegramLaunch.tgWebAppData || sessionStorage.getItem('pz_reward_auth');
     }
   } catch (_) {}
 

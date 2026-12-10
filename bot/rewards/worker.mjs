@@ -107,6 +107,9 @@ export function wonMission(game, round, answers, now, mission={game}) {
 }
 
 const studioSchema = [
+  "CREATE TABLE IF NOT EXISTS studio_attention (player TEXT PRIMARY KEY, game TEXT NOT NULL, stamp INTEGER NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS studio_time (game TEXT,player TEXT,seconds INTEGER NOT NULL,PRIMARY KEY(game,player))",
+  "CREATE TABLE IF NOT EXISTS studio_bonus (game TEXT PRIMARY KEY,owner TEXT NOT NULL,amount INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS studio_games (id TEXT PRIMARY KEY, owner TEXT NOT NULL, title TEXT NOT NULL, author TEXT NOT NULL, html TEXT NOT NULL, goal TEXT NOT NULL, questions TEXT NOT NULL, state TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', revision INTEGER NOT NULL DEFAULT 1)",
   "CREATE TABLE IF NOT EXISTS studio_plays (game TEXT NOT NULL, player TEXT NOT NULL, session TEXT NOT NULL, started INTEGER NOT NULL DEFAULT 0, completed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(game,player,session))"
 ];
@@ -144,7 +147,8 @@ async function studioApi(db, player, admin, body, reply) {
     const games = await rows("SELECT id,title,author,json_extract(card,'$.genre') AS genre,json_extract(card,'$.cover') AS cover,goal,state,note,revision FROM studio_games WHERE owner=? AND state!='archived' ORDER BY rowid DESC",player);
     const stats = await rows("SELECT game,COUNT(*) AS opened,SUM(finished>0) AS finished,SUM(rounds>1) AS replayed FROM (SELECT game,player,SUM(started) AS rounds,SUM(completed) AS finished FROM studio_plays WHERE game IN (SELECT id FROM studio_games WHERE owner=?) GROUP BY game,player) GROUP BY game",player);
     const queue = admin ? await rows("SELECT id,title,goal,author,json_extract(card,'$.genre') AS genre,json_extract(card,'$.cover') AS cover,revision FROM studio_games WHERE state='review'") : [];
-    return reply(200,{games,stats,queue,cardVersion:1});
+    const engagement=await rows("SELECT g.id, (SELECT COUNT(*) FROM studio_time t WHERE t.game=g.id AND seconds>=120) AS qualified, EXISTS(SELECT 1 FROM studio_bonus b WHERE b.game=g.id) AS awarded FROM studio_games g WHERE owner=? AND state='published'",player);
+    return reply(200,{games,stats,queue,engagement,cardVersion:1});
   }
   if (action === 'save') {
     const {title,author,html,goal,questions} = body;
@@ -164,6 +168,21 @@ async function studioApi(db, player, admin, body, reply) {
   if (action==='play' && inspectGame(game.html)) return reply(422,{error:'unsafe_game'});
   if (action==='play') return reply(200,{title:game.title,html:game.html,state:game.state});
   if (action==='edit' && (game.owner===player || admin)) return reply(200,{...JSON.parse(game.card),title:game.title,author:game.author,html:game.html,goal:game.goal,questions:JSON.parse(game.questions),revision:game.revision});
+  if(action==='heartbeat'){
+    if(game.state!=='published' || player===game.owner)return reply(200,{});
+    const active=await db.prepare("SELECT 1 AS ok FROM studio_plays WHERE game=? AND player=? AND session=? AND started=1 AND completed=0").bind(id,player,String(body.session||'')).first();
+    if(!active)return reply(200,{});
+    const stamp=Date.now();
+    await db.batch([
+      db.prepare(`INSERT INTO studio_time(game,player,seconds)
+        SELECT ?1,?2,CAST((?3-stamp)/1000 AS INTEGER) FROM studio_attention
+        WHERE player=?2 AND game=?1 AND ?3-stamp BETWEEN 10000 AND 25000
+        ON CONFLICT(game,player) DO UPDATE SET seconds=MIN(120,seconds+excluded.seconds)`).bind(id,player,stamp),
+      db.prepare("INSERT INTO studio_attention(player,game,stamp) VALUES(?,?,?) ON CONFLICT(player) DO UPDATE SET game=excluded.game,stamp=excluded.stamp WHERE excluded.stamp>stamp").bind(player,id,stamp),
+      db.prepare("INSERT OR IGNORE INTO studio_bonus(game,owner,amount) SELECT ?,?,100000000000 WHERE (SELECT COUNT(*) FROM studio_time WHERE game=? AND seconds>=120)>=20").bind(id,game.owner,id)
+    ]);
+    return reply(200,{});
+  }
   if (action==='event' && /^[0-9a-f-]{36}$/.test(body.session) && ['open','start','finish'].includes(body.event)) {
     if(game.state==='published') {
       if(body.event==='open') await db.prepare('INSERT OR IGNORE INTO studio_plays(game,player,session) VALUES(?,?,?)').bind(id,player,body.session).run();
@@ -259,7 +278,9 @@ export async function handleRewards(request, env) {
   const status = await db.prepare(`SELECT COUNT(CASE WHEN player=?2 THEN 1 END) AS days, COALESCE(SUM(CASE WHEN player=?2 THEN amount END),0) AS balance,
     COALESCE(MAX(CASE WHEN player=?2 AND day=?3 THEN amount END),0) AS claimed,
     COALESCE(SUM(amount),0) AS used FROM pauza_rewards_v2 WHERE jetton=?1`).bind(jetton,player,day).first();
-  return reply(200, {round, questions, mission:{game:mission.game,title:mission.title,goal:mission.goal}, activeDays:status.days, version:2, resetZone:"UTC", decimals:9, jetton, balance:String(status.balance), claimed:String(status.claimed),
+  await db.prepare(studioSchema[2]).run();
+  const bonus=await db.prepare("SELECT COALESCE(SUM(amount),0) AS total FROM studio_bonus WHERE owner=?").bind(player).first();
+  return reply(200, {round, questions, mission:{game:mission.game,title:mission.title,goal:mission.goal}, activeDays:status.days, version:2, resetZone:"UTC", decimals:9, jetton, balance:String(BigInt(status.balance)+BigInt(bonus.total)), claimed:String(status.claimed),
     available:status.used <= budget - amount, amount:String(amount), day});
   } catch { return reply(503, {error:'database'}); }
 }

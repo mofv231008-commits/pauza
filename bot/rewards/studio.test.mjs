@@ -31,3 +31,18 @@ for(const [id,cover] of [['old',''],['keep',game.cover]]){
 }
 assert.equal((await call('play',{id:'old'})).status,404);
 assert.equal((await call('play',{id:'keep'})).status,200);
+const realNow=Date.now;
+try {
+  let stamp=1900000000000;
+  Date.now=()=>stamp;
+  const session=crypto.randomUUID();
+  for(let user=10;user<30;user++)for(const event of ['open','start'])await call('event',{id,session,event},String(user));
+  const pulse=player=>call('heartbeat',{id,session},String(player));
+  for(let tick=0;tick<=9;tick++){
+    await pulse('1');
+    for(let user=10;user<30;user++)assert.equal((await pulse(user)).status,200);
+    stamp+=15000;
+  }
+  assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM studio_bonus WHERE game=? AND amount=100000000000").get(id).n,1);
+  assert.equal((await call('list')).engagement.find(g=>g.id===id).qualified,20);
+} finally {Date.now=realNow}
