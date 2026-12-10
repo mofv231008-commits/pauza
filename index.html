@@ -156,8 +156,15 @@ body.gold .hub-head .mark i{background:var(--sun)}
   .tab-enter{animation:tab-in 180ms ease-out}
 }
 .pauza-coin{border-radius:50%;background:#f28a45;color:#292724}
-.pocket{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#33312e;color:#faf7f2;border:3px solid #5b554d;border-radius:16px 16px 24px 16px;padding:16px;margin:12px 0}.pocket div{background:#20201e;border-radius:6px;padding:10px}.pocket p{color:#ffad76}.pocket span{color:#f28a45;white-space:nowrap}
-#console-level{margin:0 0 15px;font-size:14px;color:var(--lilac)}#console-progress{display:block;width:100%;height:8px;margin-top:6px;accent-color:#ed894a}
+#reward-panel{overflow:hidden;min-width:0;border:1px solid var(--line);border-radius:22px;background:var(--shoulder)}
+.balance-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:20px;color:#fff4e8;background:radial-gradient(ellipse at top right,#62422d,transparent 58%),#292623}
+.balance-hero h3,.balance-mission h4{margin:0}.balance-hero h3{font-size:15px;font-weight:600;color:#f6d2b1}
+.balance-token{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:4px;background:linear-gradient(140deg,#ffe1ad,#ff9d50 65%,#dd702d);box-shadow:inset 0 0 0 3px #ffd0a0,inset 0 0 0 5px #ad5c2a;transform:rotate(-12deg)}
+.balance-token i{height:16px;width:5px;border-radius:1px;background:#693414}
+#reward-balance{grid-column:1/-1;font:700 clamp(24px,6vw,36px)/1.16 var(--font-display),sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em;overflow-wrap:anywhere}
+.balance-details{display:grid;gap:14px;padding:18px;color:var(--paper)}.balance-console{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px}.balance-console span{color:var(--lilac);font-size:14px}
+#console-level,.balance-details small{color:var(--lilac);font-size:13px}#console-progress{display:block;width:100%;height:8px;margin-top:8px;accent-color:#ed894a}
+.balance-mission{display:grid;justify-items:start;gap:8px;padding-top:14px;border-top:1px solid var(--line)}.balance-mission p{margin:0;line-height:1.45}.balance-mission p:empty{display:none}.balance-mission .chip{min-height:44px;background:#ffab70;color:#30241d}
 .access-note{font-size:12px;line-height:1.35;color:var(--mint);font-weight:600;margin-top:4px}
 #developer-panel{overflow-wrap:anywhere}#developer-panel .chip{margin:4px 6px 4px 0}#developer-panel li+li{margin-top:6px}.author-art{display:grid;place-items:center;font-size:32px}.card-body{gap:5px;overflow-wrap:anywhere}.hub-nav a{min-width:0}@media(max-width:420px){.hub-nav a{flex-direction:column;padding:4px 2px;gap:2px}}
 </style>
@@ -2012,21 +2019,23 @@ body.gold .hub-head .mark i{background:var(--sun)}
       <h2 id="stats-heading">Профиль</h2><a class="stats-note" href="privacy/">Политика конфиденциальности</a>
       <p class="stats-note">Результаты хранятся на этом устройстве.</p>
     </div>
+    <section id="reward-panel" aria-labelledby="balance-heading" hidden>
+      <header class="balance-hero">
+        <h3 id="balance-heading">Игровой баланс</h3>
+        <span class="balance-token" aria-hidden="true"><i></i><i></i></span>
+        <strong id="reward-balance" role="status">Загружаем баланс…</strong>
+      </header>
+      <div class="balance-details">
+        <div class="balance-console"><b>Карманная приставка</b><span id="console-display" role="status">Проверяем заряд…</span></div>
+        <div id="console-level" hidden><label for="console-progress" id="console-next"></label><progress id="console-progress" max="5" value="0"></progress></div>
+        <div class="balance-mission"><h4>Задание дня</h4><p id="reward-task"></p><a class="chip" id="reward-play" hidden>Играть за награду</a><p id="reward-reset" class="stats-note"></p></div>
+        <small>Перевод на TON-кошелёк пока недоступен.</small>
+      </div>
+    </section>
     <section class="stats-empty">
       <div class="wallet-heading"><span class="wallet-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 7H6a2 2 0 0 1 0-4h11v4M4 5v13a2 2 0 0 0 2 2h13V7m0 5h-4v4h4"/></svg></span><h3 class="stats-title">TON-кошелёк</h3></div>
       <strong id="wallet-balance"></strong><div class="wallet-info"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.1"/></svg><p id="wallet-status" role="status">Подключи кошелёк, чтобы увидеть баланс PAUZA.</p></div>
       <div id="ton-connect" style="margin-top:12px"></div>
-    </section>
-    <section class="stats-empty" id="reward-panel" hidden>
-      <div class="wallet-heading"><span class="wallet-icon pauza-coin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6m4-6v6" stroke-width="2.5"/></svg></span><h3 class="stats-title">Игровой баланс PAUZA</h3></div>
-      <div class="pocket"><div><b>Карманная приставка</b><p id="console-display" role="status">Проверяем заряд…</p></div><span aria-hidden="true">✚　●</span></div>
-      <div id="console-level" hidden><label for="console-progress" id="console-next"></label><progress id="console-progress" max="5" value="0"></progress></div>
-      <strong id="reward-balance" aria-live="polite">Загружаем баланс…</strong>
-      <p>Один заряд на награду в сутки.</p>
-      <p id="reward-reset" class="stats-note"></p>
-      <p id="reward-task"></p>
-      <p class="stats-note">Перевод на TON-кошелёк пока недоступен.</p>
-      <a class="chip" id="reward-play" hidden>Играть за награду</a>
     </section>
     <dl class="stats-totals">
       <div><dt>Партий сыграно</dt><dd id="stats-runs">0</dd></div>
