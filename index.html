@@ -14,6 +14,7 @@
   var known = ["mannequin3d", "silenthouse", "pyramid3d", "waterjug", "onestroke", "morse", "binary", "weighing", "tightrope", "boiler", "rpsread", "riskdice", "chomp", "space", "race", "flight", "snake", "bounce", "tower", "reaction", "2048", "match3", "fifteen", "mines", "pairs", "simon", "shade", "arrows", "word", "math", "tetris", "runner", "jumper", "moles", "tiles", "knives", "stick", "schulte", "sudoku", "hangman", "slice", "hoops", "pong", "hockey", "balloons", "catch", "aim", "colors", "sort", "lines", "frog", "ski", "fall", "zigzag", "maze", "golf", "bubbles", "ten", "flood", "lights", "gomoku", "connect4", "reversi", "battleship", "bulls", "nonogram", "game24", "anagram", "wordsearch", "capitals", "stress", "diff", "digits", "missing", "stroop", "dots", "pattern", "shells", "tug", "duel", "typing", "voices", "cat", "wrongchat", "grandma", "asteroids", "copter", "lander", "hexagon", "orbit", "pinball", "billiards", "bowling", "darts", "penalty", "keepy", "wire", "neon", "glutton", "archery", "walls", "sokoban", "pipes", "jigsaw", "flow", "parking", "hanoi", "mahjong", "solitaire", "merge", "checkers", "corners", "tictactoe", "dotsboxes", "nim", "morris", "odd", "mirror", "compare", "twins", "clock", "rotate", "cubes", "nback", "multiply", "flags", "proverbs", "antonyms", "chain", "spelling", "roman", "elements", "hockey2", "pong2", "race2", "spamattack", "missile", "helix", "tank", "xonix", "paint", "tron", "defense", "dodge", "traffic", "lumber", "rope", "fishing", "burger", "rhythm", "estimate", "blocks10", "binairo", "knight", "queens", "pegs", "durak", "dominoes", "mancala", "blackjack", "yahtzee", "ladders", "path", "order", "dobble", "unread", "quiz", "truefalse", "riddles", "emojikino", "synonyms", "typer", "subwords", "currency", "dates", "spamfilter", "fractions", "equation", "primes", "sequence", "change", "sumo", "snap", "math2", "battery", "nightshift", "deadfrequency", "lastlift", "ritualseal", "impostorroom"];
   var wanted = window.Pauza.startParam();
   var versioned = {"mannequin3d": "mannequin3d/?v=2", "pyramid3d": "pyramid3d/?v=5"};
+  if (wanted === 'books') location.replace('books/'+location.hash);
   if (/^studio_[0-9a-f-]{36}$/.test(wanted)) location.replace('developers/?game='+wanted.slice(7)+location.hash);
   if (wanted && known.indexOf(wanted) !== -1) location.replace((versioned[wanted] || wanted + '/') + location.hash);
 })();
@@ -35,7 +36,7 @@ body.hub{overflow-y:auto;overflow-x:hidden;height:auto;min-height:100%}
 .hub-head .mark i{width:16px;height:46px;border-radius:8px}
 .hub-head h1{font-size:34px;display:flex;align-items:center;gap:10px}
 .hub-head .tag{margin:4px 0 0;font-size:15px}
-.hub-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:16px;background:var(--shoulder)}
+.hub-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:16px;background:var(--shoulder)}
 .hub-nav a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;color:var(--lilac);text-decoration:none;font-family:var(--font-display);font-size:13px;font-weight:600}
 .hub-nav svg{width:18px;height:18px;flex:none}
 .hub-nav [aria-current="page"]{background:#F28A45;color:var(--ink)}
@@ -140,7 +141,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
 .theme-track i{width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0004}
 .theme-switch[aria-checked="true"] .theme-track{background:#ed894a}
 .theme-switch[aria-checked="true"] i{transform:translateX(20px);background:#292724}
-.hub-nav::before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 16px)/3);border-radius:12px;background:#F28A45;pointer-events:none}
+.hub-nav::before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 20px)/4);border-radius:12px;background:#F28A45;pointer-events:none}
 .hub-nav.profile::before{transform:translateX(calc(100% + 4px))}
 .hub-nav.developers::before{transform:translateX(calc(200% + 8px))}.hub-nav a{position:relative;font-size:clamp(11px,3vw,13px);gap:3px}.hub-nav [aria-current="page"]{background:transparent}
 .wallet-heading,.wallet-info{display:flex;align-items:center;gap:10px}
@@ -167,6 +168,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
 .balance-mission{display:grid;justify-items:start;gap:8px;padding-top:14px;border-top:1px solid var(--line)}.balance-mission p{margin:0;line-height:1.45}.balance-mission p:empty{display:none}.balance-mission .chip{min-height:44px;background:#ffab70;color:#30241d}
 .access-note{font-size:12px;line-height:1.35;color:var(--mint);font-weight:600;margin-top:4px}
 #developer-panel{overflow-wrap:anywhere}#developer-panel .chip{margin:4px 6px 4px 0}#developer-panel li+li{margin-top:6px}.author-art{display:grid;place-items:center;font-size:32px}.card-body{gap:5px;overflow-wrap:anywhere}.hub-nav a{min-width:0}@media(max-width:420px){.hub-nav a{flex-direction:column;padding:4px 2px;gap:2px}}
+@media(max-width:440px){.hub-nav a{flex-direction:column;gap:2px;font-size:10px}}
 </style>
 </head>
 <body class="hub">
@@ -2066,6 +2068,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
     <a href="?open=games" id="games-tab" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>Игры</a>
     <a href="?open=profile" id="stats-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Профиль</a>
     <a href="?open=developers" id="developers-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg>Разработчикам</a>
+    <a href="books/" id="books-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4q5-2 9 2 4-4 9-2v15q-5-2-9 1-4-3-9-1zM12 6v14"/></svg>Книги</a>
   </nav>
 
 <script>
@@ -2219,7 +2222,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
   }
   nav.addEventListener('click', function (event) {
     var link = event.target.closest('a');
-    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!link || link.id === 'books-tab' || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     navigate(tabFor(new URL(link.href).searchParams.get('open')));
   });

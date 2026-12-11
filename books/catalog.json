@@ -1,0 +1,302 @@
+[
+ {
+  "id": "b01",
+  "title": "Преступление и наказание",
+  "author": "Фёдор Достоевский",
+  "source": "https://github.com/nevmenandr/word2vec-russian-novels/blob/718f41fd964c7445bbd2855af3c4398112a1f1d3/books_before/CrimeAndPunishment.txt"
+ },
+ {
+  "id": "b02",
+  "title": "Евгений Онегин",
+  "author": "Александр Пушкин",
+  "source": "https://github.com/nevmenandr/word2vec-russian-novels/blob/718f41fd964c7445bbd2855af3c4398112a1f1d3/books_before/EugeneOnegin.txt"
+ },
+ {
+  "id": "b03",
+  "title": "Отцы и дети",
+  "author": "Иван Тургенев",
+  "source": "https://github.com/nevmenandr/word2vec-russian-novels/blob/718f41fd964c7445bbd2855af3c4398112a1f1d3/books_before/FathersAndSons.txt"
+ },
+ {
+  "id": "b04",
+  "title": "Война и мир",
+  "author": "Лев Толстой",
+  "source": "https://github.com/nevmenandr/word2vec-russian-novels/blob/718f41fd964c7445bbd2855af3c4398112a1f1d3/books_before/WarAndPeace.txt"
+ },
+ {
+  "id": "b05",
+  "title": "Шинель",
+  "author": "Николай Гоголь",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/001%20Shinel%20.xml"
+ },
+ {
+  "id": "b06",
+  "title": "Ася",
+  "author": "Иван Тургенев",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/002%20asya.xml"
+ },
+ {
+  "id": "b07",
+  "title": "Казаки",
+  "author": "Лев Толстой",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/003%20kazaki.xml"
+ },
+ {
+  "id": "b08",
+  "title": "Хаджи-Мурат",
+  "author": "Лев Толстой",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/004khadzhi-murat.xml"
+ },
+ {
+  "id": "b09",
+  "title": "Смерть Ивана Ильича",
+  "author": "Лев Толстой",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/005%20smert-ivana-ilicha.xml"
+ },
+ {
+  "id": "b10",
+  "title": "В дурном обществе",
+  "author": "Владимир Короленко",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/006%20v-durnom-obshestve.xml"
+ },
+ {
+  "id": "b11",
+  "title": "Олеся",
+  "author": "Александр Куприн",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/007%20olesya.xml"
+ },
+ {
+  "id": "b12",
+  "title": "Герой нашего времени",
+  "author": "Михаил Лермонтов",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/008%20geroi-nashego-vremeni.xml"
+ },
+ {
+  "id": "b13",
+  "title": "Белые ночи",
+  "author": "Фёдор Достоевский",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/009%20belye-nochi.xml"
+ },
+ {
+  "id": "b14",
+  "title": "Антон-Горемыка",
+  "author": "Дмитрий Григорович",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/010%20anton-goremyka.xml"
+ },
+ {
+  "id": "b15",
+  "title": "Гимназисты",
+  "author": "Николай Гарин-Михайловский",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/011%20gimnazisty.xml"
+ },
+ {
+  "id": "b16",
+  "title": "Кроткая",
+  "author": "Фёдор Достоевский",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/012%20krotkaya.xml"
+ },
+ {
+  "id": "b17",
+  "title": "Леди Макбет Мценского уезда",
+  "author": "Николай Лесков",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/014%20ledi-makbet-mcenskogo-uezda.xml"
+ },
+ {
+  "id": "b18",
+  "title": "Анна Каренина",
+  "author": "Лев Толстой",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/015%20anna-karenina.xml"
+ },
+ {
+  "id": "b19",
+  "title": "Надежда Николаевна",
+  "author": "Всеволод Гаршин",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/016%20nadezhda-nikolaevna.xml"
+ },
+ {
+  "id": "b20",
+  "title": "Студенты",
+  "author": "Николай Гарин-Михайловский",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/019%20studenty.xml"
+ },
+ {
+  "id": "b21",
+  "title": "Поединок",
+  "author": "Александр Куприн",
+  "source": "https://github.com/COST-ELTeC/ELTeC-rus/blob/fc5014be10be291a000d7f7397c1f1ff60746d2b/level0/020%20poedinok%20.xml"
+ },
+ {
+  "id": "b22",
+  "title": "Детство",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v01_003_095_Detstvo.xml"
+ },
+ {
+  "id": "b23",
+  "title": "Отрочество",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v02_003_075_Otrochestvo.xml"
+ },
+ {
+  "id": "b24",
+  "title": "Юность",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v02_079_226_Junost.xml"
+ },
+ {
+  "id": "b25",
+  "title": "Набег. Рассказ волонтера",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v03_015_039_Nabeg_Rasskaz_volontera.xml"
+ },
+ {
+  "id": "b26",
+  "title": "Рубка леса.",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v03_040_074_Rubka_lesa_Rasskaz_junkera.xml"
+ },
+ {
+  "id": "b27",
+  "title": "Записки маркера",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v03_100_117_Zapiski_markera_Rasskaz.xml"
+ },
+ {
+  "id": "b28",
+  "title": "Метель",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v03_118_144_Metel_Rasskaz.xml"
+ },
+ {
+  "id": "b29",
+  "title": "Два гусара",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v03_145_200_Dva_gusara_Povest.xml"
+ },
+ {
+  "id": "b30",
+  "title": "Севастополь в декабре месяце",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v04_003_017_Sevastopol_v_dekabre_mesjatse.xml"
+ },
+ {
+  "id": "b31",
+  "title": "Севастополь в мае",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v04_018_059_Sevastopol_v_mae.xml"
+ },
+ {
+  "id": "b32",
+  "title": "Севастополь в августе 1855 г.",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v04_060_119_Sevastopol_v_avguste_1855_goda.xml"
+ },
+ {
+  "id": "b33",
+  "title": "Утро помещика",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v04_123_171_Utro_pomeschika.xml"
+ },
+ {
+  "id": "b34",
+  "title": "Люцерн.",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v05_003_026_Iz_zapisok_knjazja_D_Nehljudova_Ljutsern.xml"
+ },
+ {
+  "id": "b35",
+  "title": "Альберт",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v05_027_052_Albert.xml"
+ },
+ {
+  "id": "b36",
+  "title": "Три смерти",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v05_053_065_Tri_smerti.xml"
+ },
+ {
+  "id": "b37",
+  "title": "Семейное счастье",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v05_067_143_Semejnoe_schastie.xml"
+ },
+ {
+  "id": "b38",
+  "title": "Поликушка",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v07_003_054_Polikushka.xml"
+ },
+ {
+  "id": "b39",
+  "title": "Чем люди живы",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v25_007_025_Chem_ljudi_zhivy.xml"
+ },
+ {
+  "id": "b40",
+  "title": "Много ли человеку земли нужно",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v25_067_078_Mnogo_li_cheloveku_zemli_nuzhno.xml"
+ },
+ {
+  "id": "b41",
+  "title": "Два старика",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v25_082_099_Dva_starika.xml"
+ },
+ {
+  "id": "b42",
+  "title": "Холстомер",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v26_003_037_Holstomer.xml"
+ },
+ {
+  "id": "b43",
+  "title": "Крейцерова соната",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v27_007_078_Krejtserova_sonata.xml"
+ },
+ {
+  "id": "b44",
+  "title": "Дьявол",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v27_481_515_Djavol.xml"
+ },
+ {
+  "id": "b45",
+  "title": "Хозяин и работник",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v29_003_046_Hozjain_i_rabotnik.xml"
+ },
+ {
+  "id": "b46",
+  "title": "Отец Сергий",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v31_005_046_Otets_Sergij.xml"
+ },
+ {
+  "id": "b47",
+  "title": "Воскресение",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v32_003_445_Voskresenie.xml"
+ },
+ {
+  "id": "b48",
+  "title": "После бала",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v34_116_125_Posle_bala.xml"
+ },
+ {
+  "id": "b49",
+  "title": "Фальшивый купон",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/works/v36_005_053_Falshivyj_kupon.xml"
+ },
+ {
+  "id": "b50",
+  "title": "Кавказский пленник",
+  "author": "Лев Толстой",
+  "source": "https://github.com/tolstoydigital/TEI/blob/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54/texts/azbuka/v21_304_326_Kavkazskij_plennik.xml"
+ }
+]
