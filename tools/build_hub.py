@@ -236,7 +236,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
 .theme-switch[aria-checked="true"] .theme-track{background:#ed894a}
 .theme-switch[aria-checked="true"] i{transform:translateX(20px);background:#292724}
 .hub-nav::before{content:"";position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 20px)/4);border-radius:12px;background:#F28A45;pointer-events:none}
-.hub-nav.profile::before{transform:translateX(calc(100% + 4px))}
+.hub-nav.profile::before{transform:translateX(calc(300% + 12px))}
 .hub-nav.developers::before{transform:translateX(calc(200% + 8px))}.hub-nav a{position:relative;font-size:clamp(11px,3vw,13px);gap:3px}.hub-nav [aria-current="page"]{background:transparent}
 .wallet-heading,.wallet-info{display:flex;align-items:center;gap:10px}
 .wallet-heading h3,.wallet-info p{margin:0}.wallet-info{align-items:flex-start;color:var(--lilac)}
@@ -262,7 +262,8 @@ body.gold .hub-head .mark i{background:var(--sun)}
 .balance-mission{display:grid;justify-items:start;gap:8px;padding-top:14px;border-top:1px solid var(--line)}.balance-mission p{margin:0;line-height:1.45}.balance-mission p:empty{display:none}.balance-mission .chip{min-height:44px;background:#ffab70;color:#30241d}
 .access-note{font-size:12px;line-height:1.35;color:var(--mint);font-weight:600;margin-top:4px}
 #developer-panel{overflow-wrap:anywhere}#developer-panel .chip{margin:4px 6px 4px 0}#developer-panel li+li{margin-top:6px}.author-art{display:grid;place-items:center;font-size:32px}.card-body{gap:5px;overflow-wrap:anywhere}.hub-nav a{min-width:0}@media(max-width:420px){.hub-nav a{flex-direction:column;padding:4px 2px;gap:2px}}
-@media(max-width:440px){.hub-nav a{flex-direction:column;gap:2px;font-size:10px}}
+.hub-nav a{flex-direction:column;gap:3px;min-height:48px;font:600 clamp(10px,2.6vw,12px) var(--font-body)}
+@media(max-width:370px){#developers-tab{font-size:9px}}
 </style>
 </head>
 <body class="hub">
@@ -354,9 +355,9 @@ body.gold .hub-head .mark i{background:var(--sun)}
 </main>
   <nav class="hub-nav" aria-label="Разделы Паузы">
     <a href="?open=games" id="games-tab" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/></svg>Игры</a>
-    <a href="?open=profile" id="stats-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Профиль</a>
-    <a href="?open=developers" id="developers-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg>Разработчикам</a>
     <a href="books/" id="books-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4q5-2 9 2 4-4 9-2v15q-5-2-9 1-4-3-9-1zM12 6v14"/></svg>Книги</a>
+    <a href="?open=developers" id="developers-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg>Разработчикам</a>
+    <a href="?open=profile" id="stats-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>Профиль</a>
   </nav>
 
 <script>

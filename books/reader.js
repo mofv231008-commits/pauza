@@ -2,6 +2,19 @@
   'use strict';
   const byId = id => document.getElementById(id);
   Pauza.init();
+  const mode = byId('mode');
+  function syncMode() {
+    mode.setAttribute('aria-checked', String(document.documentElement.dataset.theme === 'dark'));
+  }
+  mode.onclick = () => {
+    Pauza.setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    syncMode();
+  };
+  syncMode();
+  window.addEventListener('pageshow', () => {
+    Pauza.setTheme(Pauza.store.get('pz_theme', document.documentElement.dataset.theme));
+    syncMode();
+  });
   await Pauza.requireTelegram('books');
   let account = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
   if (!account) {

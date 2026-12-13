@@ -69,6 +69,7 @@ function inspectGame(source) {
         const s=stats.find(x=>x.game===g.id)||{};line(el,'p','Игроков открыли: '+(s.opened||0)+' · завершили партию: '+(s.finished||0)+' · начали повторную: '+(s.replayed||0))}
     }
     $('#review').hidden=!queue.length;
+    $('#review h2').textContent = 'На проверке · ' + queue.length;
     for(const g of queue){const el=card(g,review);
       button(el,'Посмотреть материалы',async()=>{const d=await api('edit',{id:g.id});line(el,'pre',d.html);line(el,'p',d.goal);for(const q of d.questions)line(el,'small',q.text+' → '+q.answer)});
       const note=line(el,'textarea','');note.placeholder='Комментарий автору';
