@@ -100,7 +100,7 @@ TEMPLATE = r'''<!doctype html>
 <meta name="theme-color" content="#F1F0EC">
 <meta name="color-scheme" content="light">
 <title>Пауза</title>
-<script src="shared/pauza.js?v=13"></script>
+<script src="shared/pauza.js?v=14"></script>
 <script src="shared/rewards.js?v=10"></script>
 <script>
 /* Ссылка вида t.me/Pauzagame_bot/play?startapp=race сразу открывает нужную игру */
@@ -365,7 +365,34 @@ body.gold .hub-head .mark i{background:var(--sun)}
   'use strict';
   var P = window.Pauza;
   P.init();
-  var accountStatus = await P.requireTelegram();
+  // Telegram inline buttons open a WebView without signed launch data.
+  // Show only the static catalog until the user chooses a destination.
+  var preview = P.inTelegram && !P.telegramData() && !P.startParam();
+  var accountStatus = preview ? null : await P.requireTelegram();
+  function openSigned(destination) {
+    if (P.telegramData()) {
+      if (destination === 'books') location.href = 'books/';
+      else if (destination === 'profile' || destination === 'developers') location.href = '?open=' + destination;
+      else location.href = destination + '/';
+      return;
+    }
+    var url = new URL(P.playLink);
+    url.searchParams.set('startapp', destination);
+    if (!P.postEvent('web_app_open_tg_link', {path_full: url.pathname + url.search})) {
+      location.href = url.href;
+    }
+  }
+  if (preview) {
+    document.addEventListener('click', function (event) {
+      var link = event.target.closest('a.card[data-id], .hub-nav a');
+      if (!link) return;
+      var destination = link.dataset.id || (link.id === 'books-tab' ? 'books' : new URL(link.href).searchParams.get('open'));
+      if (!destination || destination === 'games') return;
+      event.preventDefault();
+      event.stopPropagation();
+      openSigned(destination);
+    }, true);
+  }
   var GAMES = %%KNOWN%%;
   /* Как подписать рекорд на карточке: слова после числа, 'points', 'ms' или 'clock' */
   var units = %%UNITS%%;
@@ -383,9 +410,10 @@ body.gold .hub-head .mark i{background:var(--sun)}
     if (route === 'stats') return 'profile';
     return ['profile','developers'].includes(route) ? route : 'games';
   }
-  var currentTab = tabFor(open || start);
+  var currentTab = preview ? 'games' : tabFor(open || start);
   var cards = document.querySelectorAll('.card');
   cards.forEach(function (card) {
+    if (preview) return;
     var access = P.earlyAccess(card.dataset.id, accountStatus);
     if (!access) return;
     var badge = document.createElement('span');
@@ -517,7 +545,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
   });
   window.addEventListener('popstate', function () {
     var route = new URLSearchParams(location.search).get('open') || start;
-    selectTab(tabFor(route), true);
+    selectTab(preview ? 'games' : tabFor(route), true);
   });
   selectTab(currentTab, false);
 
@@ -536,7 +564,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
   cards.forEach(function (card) {
     if (!unique.has(card.dataset.id)) unique.set(card.dataset.id, {title:normalize(card.querySelector('.card-title').textContent), item:card.parentNode});
   });
-  window.PauzaRewards.studio({action:'catalog'}).then(({games})=>{
+  if (!preview) window.PauzaRewards.studio({action:'catalog'}).then(({games})=>{
     const signalTitle=g=>normalize(g.title)==='лови сигнал';
     games=games.filter(g=>g.cover||!signalTitle(g)||!games.some(other=>other.cover&&signalTitle(other)&&other.author===g.author));
     if(!games.length)return;
@@ -584,6 +612,7 @@ body.gold .hub-head .mark i{background:var(--sun)}
   window.addEventListener('pageshow', search);
   document.getElementById('random').addEventListener('click', function () {
     var picked = P.pick(GAMES);
+    if (preview) return openSigned(picked);
     var versioned = %%VERSIONED%%;
     location.href = versioned[picked] || picked + '/';
   });

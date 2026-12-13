@@ -72,7 +72,6 @@
   var loginPromise;
   function requireTelegram(game) {
     if (loginPromise) return loginPromise;
-    var handoffAttempted = false;
     var dialog = el('dialog', 'pz-login');
     dialog.setAttribute('aria-labelledby', 'pz-login-title');
     var title = el('h2', '', 'Вход через Telegram');
@@ -110,16 +109,6 @@
           raw = telegramData();
         }
         if (!raw) {
-          // Inline launches lack signed user data. A direct Mini App link supplies it.
-          // The explicit start parameter prevents another handoff on the destination.
-          if (!game && hashHasTg && !startParam() && !handoffAttempted) {
-            handoffAttempted = true;
-            const path = '/' + BOT + '/play?startapp=games';
-            if (postEvent('web_app_open_tg_link', { path_full: path })) {
-              await new Promise(resolve => setTimeout(resolve, 2200));
-              if (telegramData()) return verify();
-            }
-          }
           showLogin();
           retry.hidden = false;
           launch.hidden = false;
