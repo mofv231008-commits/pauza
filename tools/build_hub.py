@@ -100,8 +100,8 @@ TEMPLATE = r'''<!doctype html>
 <meta name="theme-color" content="#F1F0EC">
 <meta name="color-scheme" content="light">
 <title>Пауза</title>
-<script src="shared/pauza.js?v=12"></script>
-<script src="shared/rewards.js?v=9"></script>
+<script src="shared/pauza.js?v=13"></script>
+<script src="shared/rewards.js?v=10"></script>
 <script>
 /* Ссылка вида t.me/Pauzagame_bot/play?startapp=race сразу открывает нужную игру */
 (function () {

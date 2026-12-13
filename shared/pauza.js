@@ -61,10 +61,18 @@
     return {locked:days < 5, text:days >= 5 ? 'Ранний доступ открыт' :
       'Ранний доступ · ' + Math.max(0, days) + '/5 дней с наградой. Для всех с ' + date};
   }
+  function telegramData() {
+    return new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')
+      || window.Telegram?.WebApp?.initData
+      || safe(function () { return sessionStorage.getItem('pz_reward_auth'); })
+      || safe(function () { return JSON.parse(sessionStorage.getItem('__telegram__initParams') || '{}').tgWebAppData; });
+  }
+
   var authenticated = false;
   var loginPromise;
   function requireTelegram(game) {
     if (loginPromise) return loginPromise;
+    var handoffAttempted = false;
     var dialog = el('dialog', 'pz-login');
     dialog.setAttribute('aria-labelledby', 'pz-login-title');
     var title = el('h2', '', 'Вход через Telegram');
@@ -96,12 +104,26 @@
     loginPromise = new Promise(function (resolve) {
       async function verify() {
         retry.hidden = true;
-        var raw = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')
-          || window.Telegram?.WebApp?.initData
-          || safe(function () { return JSON.parse(sessionStorage.getItem('__telegram__initParams') || '{}').tgWebAppData; })
-          || safe(function () { return sessionStorage.getItem('pz_reward_auth'); });
+        var raw = telegramData();
+        for (var attempt = 0; !raw && attempt < 10; attempt++) {
+          await new Promise(resolve => setTimeout(resolve, 120));
+          raw = telegramData();
+        }
         if (!raw) {
+          // Inline launches lack signed user data. A direct Mini App link supplies it.
+          // The explicit start parameter prevents another handoff on the destination.
+          if (!game && hashHasTg && !startParam() && !handoffAttempted) {
+            handoffAttempted = true;
+            const path = '/' + BOT + '/play?startapp=games';
+            if (postEvent('web_app_open_tg_link', { path_full: path })) {
+              await new Promise(resolve => setTimeout(resolve, 2200));
+              if (telegramData()) return verify();
+            }
+          }
           showLogin();
+          retry.hidden = false;
+          launch.hidden = false;
+          title.textContent = 'Вход через Telegram';
           note.textContent = 'Открой «Паузу» в Telegram, чтобы войти и играть.';
           return;
         }
@@ -110,10 +132,18 @@
         try {
           if (!window.PauzaRewards) await import('./rewards.js?v=5');
           // This read-only endpoint verifies Telegram's signature and launch time on the Worker.
-          var status = await window.PauzaRewards.request('status');
+          window.PauzaRewards.setLaunchData?.(raw);
+          try {
+            var status = await window.PauzaRewards.request('status');
+          } catch (error) {
+            if (error.message === 'Открой мини-приложение заново через Telegram.') throw error;
+            await new Promise(resolve => setTimeout(resolve, 650));
+            status = await window.PauzaRewards.request('status');
+          }
           var access = earlyAccess(game, status);
           if (access && access.locked) {
             showLogin();
+            launch.hidden = false;
             title.textContent = 'Игра в раннем доступе';
             note.textContent = access.text;
             launch.textContent = 'К заданию дня';
@@ -128,13 +158,19 @@
           }
         } catch (err) {
           showLogin();
-          note.textContent = err.message === 'Открой мини-приложение заново через Telegram.'
+          var expired = err.message === 'Открой мини-приложение заново через Telegram.';
+          launch.hidden = !expired;
+          title.textContent = expired ? 'Вход через Telegram' : 'Нет связи с PAUZA';
+          note.textContent = expired
             ? 'Срок входа истёк. Открой «Паузу» заново через Telegram.'
-            : 'Не удалось проверить вход. Повтори проверку или открой приложение в Telegram.';
+            : 'Не удалось связаться с сервером. Повтори проверку через несколько секунд.';
           retry.hidden = false;
           return;
         }
         authenticated = true;
+        if (game && game !== 'books') {
+          postEvent('web_app_setup_closing_behavior', { need_confirmation: true });
+        }
         if (!dialog.showModal) Array.from(document.body.children).forEach(function (child) { child.inert = false; });
         dialog.remove();
         resolve(status);
@@ -167,8 +203,7 @@
     postEvent('web_app_expand');
     postEvent('web_app_setup_swipe_behavior', { allow_vertical_swipe: false });
     themeChrome();
-    /* Крестик Telegram сначала спрашивает «Закрыть?», а не выкидывает сразу */
-    postEvent('web_app_setup_closing_behavior', { need_confirmation: true });
+    postEvent('web_app_setup_closing_behavior', { need_confirmation: false });
     if (!backHandler) postEvent('web_app_setup_back_button', { is_visible: false });
   }
 
@@ -767,6 +802,7 @@
     reduceMotion: reduceMotion,
     init: init,
     requireTelegram: requireTelegram,
+    telegramData: telegramData,
     earlyAccess: earlyAccess,
     setTheme: setTheme,
     startParam: startParam,

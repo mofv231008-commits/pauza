@@ -1,14 +1,15 @@
 (function () {
   'use strict';
-  var initData = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');
-  try {
-    if (initData) sessionStorage.setItem('pz_reward_auth', initData);
-    else {
-      var telegramLaunch = JSON.parse(sessionStorage.getItem('__telegram__initParams') || '{}');
-      initData = window.Telegram?.WebApp?.initData || telegramLaunch.tgWebAppData || sessionStorage.getItem('pz_reward_auth');
-    }
-  } catch (_) {}
-
+  var initData, account, pendingKey;
+  function setLaunchData(raw) {
+    initData = raw;
+    account = undefined;
+    try { account = JSON.parse(new URLSearchParams(raw).get('user')).id; } catch (_) {}
+    pendingKey = 'pz_pending_reward_' + account;
+    try { if (raw) sessionStorage.setItem('pz_reward_auth', raw); } catch (_) {}
+  }
+  setLaunchData(window.Pauza?.telegramData?.() || new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')
+    || window.Telegram?.WebApp?.initData);
   var master = '0:f9066af768d722a1f96f1126f11861cbbc4cc1c6908ad21ac11c016d03978b3d';
   function format(value) {
     if (typeof value !== 'string' || !/^\d+$/.test(value)) throw Error('Неверный баланс');
@@ -36,9 +37,6 @@
     return result;
   }
 
-  var account;
-  try { account = JSON.parse(new URLSearchParams(initData).get('user')).id; } catch (_) {}
-  var pendingKey = 'pz_pending_reward_' + account;
   function pending() {
     return account && window.Pauza.store.get(pendingKey, null);
   }
@@ -72,6 +70,7 @@
       ' — ' + remaining + ' ' + window.Pauza.plural(remaining, ['день','дня','дней']) + ' с наградой';
   }
   window.PauzaRewards = {
+    setLaunchData: setLaunchData,
     studio:async function (data) {
       const response=await fetch('https://pauza-bot.mofv231008.workers.dev/rewards/studio',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,initData}),redirect:'error',signal:AbortSignal.timeout(15000)});
       if(!response.ok){
